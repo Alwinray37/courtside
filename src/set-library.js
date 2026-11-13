@@ -1,5 +1,8 @@
-export function createSetLibrary(ctx) {
-  const { P, S, SXT, TEMPO, clone, comboLegend, ensureSpots, esc, hOf, lbl, legend, saveTeam, tempoColor, ENG } = ctx;
+import { S } from './state.js';
+import { clone, esc } from './util.js';
+import { ENG } from './engine.js';
+import { saveTeam } from './storage.js';
+import { P, SXT, TEMPO, comboLegend, ensureSpots, hOf, lbl, tempoColor } from './app.js';
 function libraryView() {
   S.lib = S.lib || { f: 'all', who: '', sel: null };
   const F = S.lib, gl = S.team.glossary;
@@ -87,10 +90,10 @@ function callsTable() {
 /* front-row sets that key off the setter (quicks, the 2, Back 1, Back Gap, Slide) move with the setter target.
    Pin sets stay at the antennas, and back-row sets (30, 40, Bic, Pipe, A, D) stay put: they're aimed at seams in their block, not at the setter */
 const REL_CODES = ['3', 'Push 1', '1', 'Meter', '2', 'Back 1', 'Back Gap', 'Slide'];
-const UNREL_V2 = ['30', '40', 'Bic'];
+export const UNREL_V2 = ['30', '40', 'Bic'];
 const DEFAULT_SX = 0.67;
-function applyTarget(team) { const sx = ENG.setterX(team); (team.glossary || []).forEach(g => { if (g.rel && typeof g.off === 'number') g.x = +Math.min(0.97, Math.max(0.03, sx + g.off)).toFixed(3); }); }
-function relInit(team) {
+export function applyTarget(team) { const sx = ENG.setterX(team); (team.glossary || []).forEach(g => { if (g.rel && typeof g.off === 'number') g.x = +Math.min(0.97, Math.max(0.03, sx + g.off)).toFixed(3); }); }
+export function relInit(team) {
   if (!team) return false;
   let fixed = false;
   if (team.glossaryRel && !team.relV2) {     // earlier versions moved the 30, 40 and Bic with the setter: put them back on their seams
@@ -101,8 +104,8 @@ function relInit(team) {
   (team.glossary || []).forEach(g => { if (g.rel === undefined) g.rel = REL_CODES.includes(g.code); if (g.rel && typeof g.off !== 'number') g.off = +(g.x - DEFAULT_SX).toFixed(3); });   // lanes were drawn for the default target
   team.glossaryRel = 1; applyTarget(team); return false;
 }
-function subInit(team) { if (team && !team.subV) { if (!team.subLimit || team.subLimit === 12) team.subLimit = 15; team.subV = 1; } }
-function setTarget(x) {
+export function subInit(team) { if (team && !team.subV) { if (!team.subLimit || team.subLimit === 12) team.subLimit = 15; team.subV = 1; } }
+export function setTarget(x) {
   const before = S.team.glossary.filter(g => g.rel).map(g => g.x).join();
   const prevSx = S.team.setterX, prevSpots = S.lineups.map(L => L.rotations.map(rr => rr && clone(rr.spots)));
   S.team.setterX = +(+x).toFixed(2); applyTarget(S.team);
@@ -115,7 +118,7 @@ function setTarget(x) {
   return before !== moved.map(g => g.x).join() ? moved.length : 0;
 }
 const SX_PRESETS = [[0.5, 'Zone 3 (middle)'], [0.67, 'Between 2 and 3'], [0.8, 'Zone 2']];
-function sxLabel(x) { const p = SX_PRESETS.find(q => Math.abs(q[0] - x) < 0.005); return `${p ? p[1] + ' · ' : ''}${(x * 9).toFixed(1)} m from the left sideline`; }
+export function sxLabel(x) { const p = SX_PRESETS.find(q => Math.abs(q[0] - x) < 0.005); return `${p ? p[1] + ' · ' : ''}${(x * 9).toFixed(1)} m from the left sideline`; }
 function setterTargetView() {
   const x = SXT();
   return `<div class="card sxcard" style="margin-bottom:16px"><div class="sxrow"><div><h3 style="margin:0 0 4px">Setter target</h3>
@@ -127,8 +130,6 @@ function setterTargetView() {
       <input type="range" id="sxRange" min="0.4" max="0.85" step="0.01" value="${x}" aria-label="Setter target" style="max-width:220px"><span class="small">${esc(sxLabel(x))}</span></div>
     ${S.retarget ? `<div class="alert ok" style="margin-top:10px"><span>Receive spots re-lined in all ${S.retarget.n} rotations of ${S.lineups.length} lineup${S.lineups.length === 1 ? '' : 's'} for the new target.</span><span class="btnrow"><button class="btn" data-act="retarget-undo">Undo</button><button class="btn ghost" data-act="retarget-ok">OK</button></span></div>` : ''}</div>`;
 }
-function callsView() { return setterTargetView() + libraryView(); }
+export function callsView() { return setterTargetView() + libraryView(); }
 
 
-  return { UNREL_V2, applyTarget, relInit, subInit, setTarget, sxLabel, callsView };
-}

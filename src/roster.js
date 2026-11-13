@@ -1,7 +1,8 @@
-export function createRoster(ctx) {
-  const { PASTE_EXAMPLE, ROLES, S, esc, jer, lbl, pool, roleCls } = ctx;
+import { S } from './state.js';
+import { esc } from './util.js';
+import { PASTE_EXAMPLE, ROLES, jer, lbl, pool, roleCls } from './app.js';
 /* ---------- roster ---------- */
-function rosterView() {
+export function rosterView() {
   const isR = !!S.team.roster, PL = pool();
   const used = isR ? new Set() : new Set(S.lineups.flatMap(L => L.order.concat((L.swaps || []).map(s => s.sub), (L.subs || []).map(s => s.in), L.liberos || [])));
   const need = PL.filter(p => !p.roles.length).length;
@@ -17,5 +18,3 @@ function rosterView() {
 }
 
 
-  return { rosterView };
-}

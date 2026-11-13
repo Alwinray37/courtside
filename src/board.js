@@ -1,9 +1,13 @@
-export function createBoard(ctx) {
-  const { P, S, bdHist, boardSnap, clone, courtSVG, curL, ensureSpots, esc, nm, render, undoBtn, ENG } = ctx;
-  // libero radio under the board: preview that libero setup (saved only with the Save button)
-  document.addEventListener('change', e => {
-    if (e.target.name === 'bdlib' && S.bd) { const prev = boardSnap(); S.bd.lib = e.target.value; S.bd.anim = 'rot'; S.bd.prev = prev; render(); }
-  });
+import { S } from './state.js';
+import { clone, esc } from './util.js';
+import { ENG } from './engine.js';
+import { P, bdHist, boardSnap, courtSVG, curL, ensureSpots, nm, render, undoBtn } from './app.js';
+
+// libero radio under the board: preview that libero setup (saved only with the Save button)
+document.addEventListener('change', e => {
+  if (e.target.name === 'bdlib' && S.bd) { const prev = boardSnap(); S.bd.lib = e.target.value; S.bd.anim = 'rot'; S.bd.prev = prev; render(); }
+});
+
 /* ---------- Board: one rotation at a time, drag players, draw attack lines ---------- */
 /* libero modes: none, in for the back-row MB, in for the back-row OH (zones 5, 6, 1 only, never the setter).
    Spots are shared: the libero stands where the player she replaces stood, and that player gets the libero's spot back when she returns. */
@@ -15,7 +19,7 @@ function libIdOf(L) {
   const R = L.rotations.find(x => x && x.libero && x.libero.id);
   return (L.liberos || [])[0] || (R && R.libero.id) || (S.team.players.find(p => (p.roles || []).includes('L')) || {}).id || null;
 }
-function withLibMode(L0, mode) {
+export function withLibMode(L0, mode) {
   const L = clone(L0), lid = libIdOf(L);
   L.rotations.forEach((R, i) => {
     if (!R) return;
@@ -40,7 +44,7 @@ function withLibMode(L0, mode) {
   if (lid && !(L.liberos || []).includes(lid)) L.liberos = [lid].concat(L.liberos || []);
   return L;
 }
-function boardView() {
+export function boardView() {
   let L = curL();
   if (!L) return `<div class="empty"><b>No lineups yet</b>Add your first lineup with “New lineup”.</div>`;
   S.bd = S.bd || { r: 1 };
@@ -69,7 +73,7 @@ function boardView() {
     <div class="legend">${legend()}</div>
   </div>`;
 }
-function legend() {
+export function legend() {
   return `<span><svg viewBox="0 0 26 8"><line x1="1" y1="4" x2="25" y2="4" class="r-front"/></svg>Front-row attack</span>
   <span><svg viewBox="0 0 26 8"><line x1="1" y1="4" x2="25" y2="4" class="r-back"/></svg>Back-row attack</span>
   <span><svg viewBox="0 0 26 8"><line x1="1" y1="4" x2="25" y2="4" class="r-set"/></svg>Setter release</span>
@@ -78,5 +82,3 @@ function legend() {
 }
 
 
-  return { withLibMode, boardView, legend };
-}

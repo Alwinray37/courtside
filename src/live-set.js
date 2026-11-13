@@ -1,12 +1,15 @@
-export function createLiveSet(ctx) {
-  const { P, S, clone, courtSVG, curL, ensureSpots, esc, frontRowList, full, isF, jer, lblBase, nm, pool, render, roleCls, roleOf, saveLineup, saveTeam, shortName, titleOf, toast, tokP, ENG, RT } = ctx;
+import { S } from './state.js';
+import { clone, esc, toast } from './util.js';
+import { ENG, RT } from './engine.js';
+import { saveLineup, saveTeam } from './storage.js';
+import { P, courtSVG, curL, ensureSpots, frontRowList, full, isF, jer, lblBase, nm, pool, render, roleCls, roleOf, shortName, titleOf, tokP } from './app.js';
 /* ---------- live set ----------
    The set is tracked by serving-order spot ("slot" 0-5, the lineup's order). Each slot keeps its position (S1, OH1, MB1...),
    so whoever stands in a slot plays that position: spots, calls and lines follow the slot, not the player.
    Rule: once a player has played a slot this set she can only come back into that slot (override for injuries). */
 const LKEY = 'courtside-live', OLD_LKEY = 'svbc-lineup-builder-live';
-function liveLoad() { try { const v = JSON.parse(localStorage.getItem(LKEY) || localStorage.getItem(OLD_LKEY) || 'null'); if (v && v.slots) return v; } catch (e) {} return null; }
-function liveSave() { try { localStorage.setItem(LKEY, JSON.stringify(S.live)); } catch (e) {} }
+export function liveLoad() { try { const v = JSON.parse(localStorage.getItem(LKEY) || localStorage.getItem(OLD_LKEY) || 'null'); if (v && v.slots) return v; } catch (e) {} return null; }
+export function liveSave() { try { localStorage.setItem(LKEY, JSON.stringify(S.live)); } catch (e) {} }
 const zoneOfSlot = (k, r) => [1, 2, 3, 4, 5, 6][((k - (r - 1)) % 6 + 6) % 6];
 const slotInZone = (z, r) => [0, 1, 2, 3, 4, 5].find(k => zoneOfSlot(k, r) === z);
 const slotName = (L, k) => lblBase(L.order[k]);
@@ -70,7 +73,7 @@ function setupFor(L) {
   const ok = prev && prev.start && prev.start.length === 6 && prev.start.every(id => pool().some(p => p.id === id));
   return { lu: L.id, r: prev ? prev.startR || 1 : 1, slots: ok ? prev.start.slice() : L.order.map(tokP), lib: prev && ok ? prev.lib : tokP((L.liberos || [])[0] || null), them: prev && prev.names ? prev.names.them : 'Them', plans: prev && prev.plans ? clone(prev.plans) : [], sel: null };
 }
-function liveNew(serving) {
+export function liveNew(serving) {
   const L = curL(), U = S.liveSetup;
   const st = { lu: L.id, r: U.r, startR: U.r, serving, us: 0, them: 0, subs: 0, start: U.slots.slice(), slots: U.slots.slice(), lab: [], lib: U.lib,
     tie: {}, partner: {}, plans: clone(U.plans || []), names: { them: U.them || 'Them' }, log: [], hist: [], pending: null };
@@ -87,7 +90,7 @@ function afterRotate(L, st, why) {
   st.log.unshift(`${st.us}-${st.them} ${why}${ev.length ? `. Planned sub: ${ev.map(e => `${nm(e.inId)} for ${nm(e.outId)}`).join(', ')}` : ''}`);
   if (ev.length) st.pending = { ev };
 }
-function livePoint(us) {
+export function livePoint(us) {
   const L = curL(), st = S.live; if (!L || !st || st.pending) return;
   histPush(st);
   if (us) {
@@ -101,14 +104,14 @@ function livePoint(us) {
   }
   liveSave(); render();
 }
-function liveSetRot(r, serving) {
+export function liveSetRot(r, serving) {
   const L = curL(), st = S.live; if (!L || !st) return;
   histPush(st);
   st.r = r; st.serving = serving;
   afterRotate(L, st, `Rotation set to ${r} (${serving === 'us' ? 'we serve' : 'we receive'})`);
   S.liveRot = null; liveSave(); render();
 }
-function liveSubAnswer(yes) {
+export function liveSubAnswer(yes) {
   const st = S.live; if (!st || !st.pending) return;
   const picked = yes ? new Set([...document.querySelectorAll('#subPick input[data-k]')].filter(i => i.checked).map(i => +i.dataset.k)) : new Set();
   histPush(st);
@@ -122,7 +125,7 @@ function liveSubAnswer(yes) {
   if (skipped.length) st.log.unshift(`Sub skipped: ${skipped.join(', ')}`);
   st.pending = null; liveSave(); render();
 }
-function liveManualSub(k, id, override) {
+export function liveManualSub(k, id, override) {
   const L = curL(), st = S.live; if (!L || !st) return;
   histPush(st);
   const out = st.slots[k];
@@ -185,7 +188,7 @@ function liveSetupDrop(src, kind, k2) {
   } else if (kind === 'bench' && src.from === 'slot') { toast('Drop a bench player onto a spot to swap them'); return; }
   U.sel = null; render();
 }
-function liveView() {
+export function liveView() {
   const L = curL(); if (!L) return '';
   const st = S.live && S.live.lu === L.id ? S.live : null;
   if (!st) return liveSetupView(L);
@@ -288,5 +291,3 @@ function liveRenameSave(el) {
 }
 
 
-  return { liveLoad, liveSave, liveNew, livePoint, liveSetRot, liveSubAnswer, liveManualSub, liveView };
-}
