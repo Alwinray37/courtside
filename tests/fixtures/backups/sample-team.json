@@ -1,0 +1,1617 @@
+{
+  "app": "courtside",
+  "v": 1,
+  "exportedAt": "2026-12-14T17:37:31.760Z",
+  "teams": {
+    "tmxnk2cuq9q9": {
+      "id": "tmxnk2cuq9q9",
+      "name": "Sample Team",
+      "season": "2026-27",
+      "source": "sample",
+      "players": [
+        {
+          "id": "SS",
+          "first": "S1",
+          "last": "",
+          "roles": [
+            "S"
+          ],
+          "backRow": false,
+          "passer": false,
+          "jersey": "",
+          "height": "",
+          "hand": "R",
+          "notes": "",
+          "calls": []
+        },
+        {
+          "id": "OH",
+          "first": "OH1",
+          "last": "",
+          "roles": [
+            "OH"
+          ],
+          "backRow": false,
+          "passer": true,
+          "jersey": "",
+          "height": "",
+          "hand": "R",
+          "notes": "",
+          "calls": []
+        },
+        {
+          "id": "MB",
+          "first": "MB1",
+          "last": "",
+          "roles": [
+            "M"
+          ],
+          "backRow": false,
+          "passer": false,
+          "jersey": "",
+          "height": "",
+          "hand": "R",
+          "notes": "",
+          "calls": []
+        },
+        {
+          "id": "RS",
+          "first": "OP",
+          "last": "",
+          "roles": [
+            "OPP"
+          ],
+          "backRow": false,
+          "passer": false,
+          "jersey": "",
+          "height": "",
+          "hand": "R",
+          "notes": "",
+          "calls": []
+        },
+        {
+          "id": "OH2",
+          "first": "OH2",
+          "last": "",
+          "roles": [
+            "OH"
+          ],
+          "backRow": false,
+          "passer": true,
+          "jersey": "",
+          "height": "",
+          "hand": "R",
+          "notes": "",
+          "calls": []
+        },
+        {
+          "id": "MB2",
+          "first": "MB2",
+          "last": "",
+          "roles": [
+            "M"
+          ],
+          "backRow": false,
+          "passer": false,
+          "jersey": "",
+          "height": "",
+          "hand": "R",
+          "notes": "",
+          "calls": []
+        },
+        {
+          "id": "DS",
+          "first": "DS",
+          "last": "",
+          "roles": [
+            "DS"
+          ],
+          "backRow": false,
+          "passer": false,
+          "jersey": "",
+          "height": "",
+          "hand": "R",
+          "notes": "",
+          "calls": []
+        },
+        {
+          "id": "S2",
+          "first": "S2",
+          "last": "",
+          "roles": [
+            "S"
+          ],
+          "backRow": false,
+          "passer": false,
+          "jersey": "",
+          "height": "",
+          "hand": "R",
+          "notes": "",
+          "calls": []
+        }
+      ],
+      "glossary": [
+        {
+          "code": "High",
+          "confirmed": true,
+          "desc": "High ball to the left antenna. Easiest set off a bad pass; gives the hitter time but lets the block set up.",
+          "h": 5,
+          "oneFoot": false,
+          "roles": [
+            "OH",
+            "OPP"
+          ],
+          "row": "F",
+          "tempo": 3,
+          "x": 0.04,
+          "rel": false
+        },
+        {
+          "code": "Hut",
+          "confirmed": true,
+          "desc": "Left-side set between a Go and a High: a little more time than a Go, still beats a slow middle.",
+          "h": 3,
+          "oneFoot": false,
+          "roles": [
+            "OH"
+          ],
+          "row": "F",
+          "tempo": 2,
+          "x": 0.05,
+          "rel": false
+        },
+        {
+          "code": "Go",
+          "confirmed": false,
+          "desc": "Fast outside set to the left antenna. Keeps their middle from closing.",
+          "h": 2,
+          "oneFoot": false,
+          "roles": [
+            "OH"
+          ],
+          "row": "F",
+          "tempo": 2,
+          "x": 0.06,
+          "rel": false
+        },
+        {
+          "code": "Rip",
+          "confirmed": true,
+          "desc": "Medium set between the left pin and the middle (a \"32\"). Often run over the top of a 3.",
+          "h": 3,
+          "oneFoot": false,
+          "roles": [
+            "OH",
+            "OPP"
+          ],
+          "row": "F",
+          "tempo": 2,
+          "x": 0.27,
+          "rel": false
+        },
+        {
+          "code": "3",
+          "confirmed": false,
+          "desc": "Quick between the middle and the left (a \"31\" or Gap). Attacks the seam between their right-side and middle blockers.",
+          "h": 1,
+          "oneFoot": false,
+          "roles": [
+            "M",
+            "OH"
+          ],
+          "row": "F",
+          "tempo": 1,
+          "x": 0.44,
+          "rel": true,
+          "off": -0.27
+        },
+        {
+          "code": "Push 1",
+          "confirmed": true,
+          "desc": "Quick pushed a little left of a normal 1.",
+          "h": 1,
+          "oneFoot": false,
+          "roles": [
+            "M"
+          ],
+          "row": "F",
+          "tempo": 1,
+          "x": 0.54,
+          "rel": true,
+          "off": -0.17
+        },
+        {
+          "code": "1",
+          "confirmed": false,
+          "desc": "Quick right in front of the setter. The hitter is in the air before the set.",
+          "h": 1,
+          "oneFoot": false,
+          "roles": [
+            "M"
+          ],
+          "row": "F",
+          "tempo": 1,
+          "x": 0.64,
+          "rel": true,
+          "off": -0.07
+        },
+        {
+          "code": "Meter",
+          "confirmed": true,
+          "desc": "Lower, faster version of the 2 in the middle.",
+          "h": 2,
+          "oneFoot": false,
+          "roles": [
+            "M",
+            "OH"
+          ],
+          "row": "F",
+          "tempo": 2,
+          "x": 0.6,
+          "rel": true,
+          "off": -0.11
+        },
+        {
+          "code": "2",
+          "confirmed": false,
+          "desc": "Higher set in the middle. Forgiving off a so-so pass; the X/tandem set behind a quick.",
+          "h": 3,
+          "oneFoot": false,
+          "roles": [
+            "M",
+            "OH"
+          ],
+          "row": "F",
+          "tempo": 2,
+          "x": 0.58,
+          "rel": true,
+          "off": -0.13
+        },
+        {
+          "code": "Back 1",
+          "confirmed": false,
+          "desc": "Quick just behind the setter.",
+          "h": 1,
+          "oneFoot": false,
+          "roles": [
+            "M"
+          ],
+          "row": "F",
+          "tempo": 1,
+          "x": 0.8,
+          "rel": true,
+          "off": 0.09
+        },
+        {
+          "code": "Back Gap",
+          "confirmed": false,
+          "desc": "Set in the gap behind the setter (a \"Back 2\").",
+          "h": 2,
+          "oneFoot": false,
+          "roles": [
+            "M",
+            "OPP"
+          ],
+          "row": "F",
+          "tempo": 2,
+          "x": 0.86,
+          "rel": true,
+          "off": 0.15
+        },
+        {
+          "code": "Slide",
+          "confirmed": false,
+          "desc": "Middle runs parallel to the net behind the setter and jumps off one foot. Stretches their middle to the right pin.",
+          "h": 2,
+          "oneFoot": true,
+          "roles": [
+            "M"
+          ],
+          "row": "F",
+          "tempo": 1,
+          "x": 0.96,
+          "rel": true,
+          "off": 0.25
+        },
+        {
+          "code": "Red",
+          "confirmed": false,
+          "desc": "Fast set to the right antenna.",
+          "h": 2,
+          "oneFoot": false,
+          "roles": [
+            "OPP",
+            "M",
+            "OH"
+          ],
+          "row": "F",
+          "tempo": 2,
+          "x": 0.94,
+          "rel": false
+        },
+        {
+          "code": "5",
+          "confirmed": true,
+          "desc": "High set to the right antenna.",
+          "h": 5,
+          "oneFoot": false,
+          "roles": [
+            "OPP",
+            "OH"
+          ],
+          "row": "F",
+          "tempo": 3,
+          "x": 0.95,
+          "rel": false
+        },
+        {
+          "code": "A",
+          "confirmed": true,
+          "desc": "Back-row attack from the left side (zone 5).",
+          "h": 3,
+          "oneFoot": false,
+          "roles": [
+            "OH"
+          ],
+          "row": "B",
+          "tempo": 2,
+          "x": 0.12,
+          "rel": false
+        },
+        {
+          "code": "30",
+          "confirmed": true,
+          "desc": "Back-row set into the seam between their middle blocker and their right-side blocker.",
+          "h": 3,
+          "oneFoot": false,
+          "roles": [
+            "OH",
+            "OPP"
+          ],
+          "row": "B",
+          "tempo": 2,
+          "x": 0.35,
+          "seam": "L",
+          "rel": false
+        },
+        {
+          "code": "Pipe",
+          "confirmed": true,
+          "desc": "Back-row attack through the middle. Keeps their middle blocker home.",
+          "h": 3,
+          "oneFoot": false,
+          "roles": [
+            "OH",
+            "OPP"
+          ],
+          "row": "B",
+          "tempo": 2,
+          "x": 0.5,
+          "rel": false
+        },
+        {
+          "code": "Bic",
+          "confirmed": false,
+          "desc": "Back-row quick through the middle. Lower and faster than a Pipe; pairs with a 1 or 3.",
+          "h": 2,
+          "oneFoot": false,
+          "roles": [
+            "OH"
+          ],
+          "row": "B",
+          "tempo": 1,
+          "x": 0.5,
+          "rel": false
+        },
+        {
+          "code": "40",
+          "confirmed": true,
+          "desc": "Back-row set into the seam between their middle blocker and their outside-hitter blocker.",
+          "h": 3,
+          "oneFoot": false,
+          "roles": [
+            "OH",
+            "OPP"
+          ],
+          "row": "B",
+          "tempo": 2,
+          "x": 0.65,
+          "seam": "R",
+          "rel": false
+        },
+        {
+          "code": "D",
+          "confirmed": false,
+          "desc": "Back-row attack from the right side (zone 1).",
+          "h": 3,
+          "oneFoot": false,
+          "roles": [
+            "OPP",
+            "OH"
+          ],
+          "row": "B",
+          "tempo": 2,
+          "x": 0.86,
+          "rel": false
+        },
+        {
+          "code": "4",
+          "confirmed": true,
+          "desc": "High ball to the left pin (the standard outside set). Easiest set off a bad pass; gives the hitter time but lets the block set up.",
+          "h": 5,
+          "oneFoot": false,
+          "roles": [
+            "OH",
+            "OPP"
+          ],
+          "row": "F",
+          "tempo": 3,
+          "x": 0.04,
+          "rel": false
+        }
+      ],
+      "subLimit": 15,
+      "createdAt": "2026-12-14T17:37:31.538Z",
+      "sampleV": 7,
+      "relV2": 1,
+      "glossaryRel": 1,
+      "subV": 1,
+      "setterX": 0.71,
+      "roster": [
+        {
+          "id": "r-maya",
+          "first": "Maya",
+          "last": "Chen",
+          "jersey": "3",
+          "roles": [
+            "S"
+          ],
+          "backRow": false,
+          "passer": false,
+          "height": "",
+          "hand": "R",
+          "notes": "",
+          "calls": []
+        },
+        {
+          "id": "r-riley",
+          "first": "Riley",
+          "last": "Brooks",
+          "jersey": "8",
+          "roles": [
+            "S"
+          ],
+          "backRow": false,
+          "passer": false,
+          "height": "",
+          "hand": "R",
+          "notes": "",
+          "calls": []
+        },
+        {
+          "id": "r-ava",
+          "first": "Ava",
+          "last": "Thompson",
+          "jersey": "10",
+          "roles": [
+            "OH"
+          ],
+          "backRow": false,
+          "passer": false,
+          "height": "",
+          "hand": "R",
+          "notes": "",
+          "calls": []
+        },
+        {
+          "id": "r-sofia",
+          "first": "Sofia",
+          "last": "Ramirez",
+          "jersey": "4",
+          "roles": [
+            "OH"
+          ],
+          "backRow": false,
+          "passer": false,
+          "height": "",
+          "hand": "R",
+          "notes": "",
+          "calls": []
+        },
+        {
+          "id": "r-nora",
+          "first": "Nora",
+          "last": "Patel",
+          "jersey": "15",
+          "roles": [
+            "OH"
+          ],
+          "backRow": false,
+          "passer": false,
+          "height": "",
+          "hand": "R",
+          "notes": "",
+          "calls": []
+        },
+        {
+          "id": "r-chloe",
+          "first": "Chloe",
+          "last": "Nguyen",
+          "jersey": "12",
+          "roles": [
+            "M"
+          ],
+          "backRow": false,
+          "passer": false,
+          "height": "",
+          "hand": "R",
+          "notes": "",
+          "calls": []
+        },
+        {
+          "id": "r-zoe",
+          "first": "Zoe",
+          "last": "Martin",
+          "jersey": "22",
+          "roles": [
+            "M"
+          ],
+          "backRow": false,
+          "passer": false,
+          "height": "",
+          "hand": "R",
+          "notes": "",
+          "calls": []
+        },
+        {
+          "id": "r-lena",
+          "first": "Lena",
+          "last": "Fischer",
+          "jersey": "19",
+          "roles": [
+            "M"
+          ],
+          "backRow": false,
+          "passer": false,
+          "height": "",
+          "hand": "R",
+          "notes": "",
+          "calls": []
+        },
+        {
+          "id": "r-isla",
+          "first": "Isla",
+          "last": "Morgan",
+          "jersey": "7",
+          "roles": [
+            "OPP"
+          ],
+          "backRow": false,
+          "passer": false,
+          "height": "",
+          "hand": "R",
+          "notes": "",
+          "calls": []
+        },
+        {
+          "id": "r-mia",
+          "first": "Mia",
+          "last": "Rossi",
+          "jersey": "1",
+          "roles": [
+            "L"
+          ],
+          "backRow": false,
+          "passer": false,
+          "height": "",
+          "hand": "R",
+          "notes": "",
+          "calls": []
+        },
+        {
+          "id": "r-grace",
+          "first": "Grace",
+          "last": "Kim",
+          "jersey": "5",
+          "roles": [
+            "DS"
+          ],
+          "backRow": false,
+          "passer": false,
+          "height": "",
+          "hand": "R",
+          "notes": "",
+          "calls": []
+        },
+        {
+          "id": "r-ella",
+          "first": "Ella",
+          "last": "Carter",
+          "jersey": "9",
+          "roles": [
+            "DS",
+            "L"
+          ],
+          "backRow": false,
+          "passer": false,
+          "height": "",
+          "hand": "R",
+          "notes": "",
+          "calls": []
+        },
+        {
+          "id": "r-quinn",
+          "first": "Quinn",
+          "last": "Alvarez",
+          "jersey": "17",
+          "roles": [
+            "OH",
+            "OPP"
+          ],
+          "backRow": false,
+          "passer": false,
+          "height": "",
+          "hand": "R",
+          "notes": "",
+          "calls": []
+        }
+      ],
+      "sixMap": {
+        "SS": "r-maya",
+        "OH": "r-ava",
+        "MB": "r-chloe",
+        "RS": "r-isla",
+        "OH2": "r-sofia",
+        "MB2": "r-zoe",
+        "LL": "r-mia",
+        "DS": "r-grace",
+        "S2": "r-riley"
+      },
+      "liveName": ""
+    }
+  },
+  "lineups": {
+    "tmxnk2cuq9q9": [
+      {
+        "name": "Starting six",
+        "system": "5-1",
+        "order": [
+          "SS",
+          "OH",
+          "MB",
+          "RS",
+          "OH2",
+          "MB2"
+        ],
+        "setters": [
+          "SS"
+        ],
+        "swaps": [],
+        "subs": [],
+        "liberos": [
+          "LL"
+        ],
+        "rotations": [
+          {
+            "r": 1,
+            "spots": {
+              "SS": [
+                0.913,
+                0.69
+              ],
+              "OH": [
+                0.833,
+                0.57
+              ],
+              "MB": [
+                0.267,
+                0.358
+              ],
+              "RS": [
+                0.029,
+                0.388
+              ],
+              "OH2": [
+                0.167,
+                0.66
+              ],
+              "LL": [
+                0.5,
+                0.68
+              ]
+            },
+            "calls": {
+              "OH": "5",
+              "MB": "1",
+              "RS": "4"
+            },
+            "libero": {
+              "id": "LL",
+              "replaces": "MB2"
+            },
+            "note": "",
+            "passers": [
+              "LL",
+              "OH2",
+              "OH"
+            ],
+            "lines": {
+              "OH": {
+                "to": [
+                  0.95,
+                  0.05
+                ],
+                "off": [
+                  0.211,
+                  0.056
+                ]
+              },
+              "MB": {
+                "to": [
+                  0.548,
+                  0.057
+                ],
+                "off": [
+                  0.032,
+                  0.261
+                ]
+              },
+              "RS": {
+                "to": [
+                  0.04,
+                  0.05
+                ],
+                "off": [
+                  -0.063,
+                  0.049
+                ]
+              }
+            }
+          },
+          {
+            "r": 2,
+            "spots": {
+              "OH": [
+                0.833,
+                0.66
+              ],
+              "MB": [
+                0.956,
+                0.345
+              ],
+              "RS": [
+                0.832,
+                0.095
+              ],
+              "OH2": [
+                0.167,
+                0.57
+              ],
+              "LL": [
+                0.5,
+                0.68
+              ],
+              "SS": [
+                0.711,
+                0.229
+              ]
+            },
+            "calls": {
+              "MB": "1",
+              "RS": "5",
+              "OH2": "4"
+            },
+            "libero": {
+              "id": "LL",
+              "replaces": "MB2"
+            },
+            "note": "",
+            "passers": [
+              "LL",
+              "OH",
+              "OH2"
+            ],
+            "lines": {
+              "MB": {
+                "to": [
+                  0.64,
+                  0.05
+                ],
+                "off": [
+                  -0.41,
+                  0.304
+                ]
+              },
+              "RS": {
+                "to": [
+                  0.95,
+                  0.05
+                ],
+                "off": [
+                  0.229,
+                  0.416
+                ]
+              },
+              "OH2": {
+                "to": [
+                  0.04,
+                  0.05
+                ],
+                "off": [
+                  -0.287,
+                  0.032
+                ]
+              }
+            }
+          },
+          {
+            "r": 3,
+            "spots": {
+              "LL": [
+                0.839,
+                0.76
+              ],
+              "RS": [
+                0.956,
+                0.306
+              ],
+              "OH2": [
+                0.203,
+                0.698
+              ],
+              "MB2": [
+                0.098,
+                0.115
+              ],
+              "SS": [
+                0.283,
+                0.234
+              ],
+              "OH": [
+                0.559,
+                0.772
+              ]
+            },
+            "calls": {
+              "RS": "5",
+              "OH2": "4",
+              "MB2": "1"
+            },
+            "libero": {
+              "id": "LL",
+              "replaces": "MB"
+            },
+            "note": "",
+            "passers": [
+              "LL",
+              "OH",
+              "OH2"
+            ],
+            "lines": {
+              "RS": {
+                "to": [
+                  0.95,
+                  0.05
+                ],
+                "off": [
+                  0,
+                  -0.02
+                ]
+              },
+              "OH2": {
+                "to": [
+                  0.04,
+                  0.05
+                ],
+                "off": [
+                  -0.221,
+                  0.14
+                ]
+              },
+              "MB2": {
+                "to": [
+                  0.508,
+                  0.078
+                ],
+                "off": [
+                  0.045,
+                  0.589
+                ]
+              }
+            }
+          },
+          {
+            "r": 4,
+            "spots": {
+              "RS": [
+                0.93,
+                0.874
+              ],
+              "OH2": [
+                0.24,
+                0.632
+              ],
+              "MB2": [
+                0.165,
+                0.275
+              ],
+              "SS": [
+                0.081,
+                0.088
+              ],
+              "OH": [
+                0.529,
+                0.715
+              ],
+              "LL": [
+                0.809,
+                0.686
+              ]
+            },
+            "calls": {
+              "OH2": "4",
+              "MB2": "1"
+            },
+            "libero": {
+              "id": "LL",
+              "replaces": "MB"
+            },
+            "note": "",
+            "passers": [
+              "LL",
+              "OH",
+              "OH2"
+            ],
+            "lines": {
+              "OH2": {
+                "to": [
+                  0.024,
+                  0.047
+                ],
+                "off": [
+                  -0.275,
+                  0.097
+                ]
+              },
+              "MB2": {
+                "to": [
+                  0.523,
+                  0.087
+                ],
+                "off": [
+                  0.099,
+                  0.435
+                ]
+              }
+            }
+          },
+          {
+            "r": 5,
+            "spots": {
+              "OH2": [
+                0.833,
+                0.66
+              ],
+              "MB2": [
+                0.949,
+                0.356
+              ],
+              "SS": [
+                0.59,
+                0.08
+              ],
+              "OH": [
+                0.167,
+                0.57
+              ],
+              "LL": [
+                0.5,
+                0.68
+              ],
+              "RS": [
+                0.6,
+                0.86
+              ]
+            },
+            "calls": {
+              "MB2": "1",
+              "OH": "4"
+            },
+            "libero": {
+              "id": "LL",
+              "replaces": "MB"
+            },
+            "note": "",
+            "passers": [
+              "LL",
+              "OH2",
+              "OH"
+            ],
+            "lines": {
+              "MB2": {
+                "to": [
+                  0.684,
+                  0.081
+                ],
+                "off": [
+                  0.154,
+                  -0.015
+                ]
+              },
+              "OH": {
+                "to": [
+                  0.04,
+                  0.05
+                ],
+                "off": [
+                  -0.149,
+                  0.077
+                ]
+              }
+            }
+          },
+          {
+            "r": 6,
+            "spots": {
+              "LL": [
+                0.813,
+                0.682
+              ],
+              "SS": [
+                0.676,
+                0.088
+              ],
+              "OH": [
+                0.237,
+                0.622
+              ],
+              "MB": [
+                0.15,
+                0.101
+              ],
+              "RS": [
+                0.067,
+                0.86
+              ],
+              "OH2": [
+                0.52,
+                0.722
+              ]
+            },
+            "calls": {
+              "OH": "4",
+              "MB": "1"
+            },
+            "libero": {
+              "id": "LL",
+              "replaces": "MB2"
+            },
+            "note": "",
+            "passers": [
+              "LL",
+              "OH2",
+              "OH"
+            ],
+            "lines": {
+              "OH": {
+                "to": [
+                  0.04,
+                  0.05
+                ],
+                "off": [
+                  -0.274,
+                  0.069
+                ]
+              },
+              "MB": {
+                "to": [
+                  0.6,
+                  0.05
+                ],
+                "off": [
+                  0.013,
+                  0.475
+                ]
+              }
+            }
+          }
+        ],
+        "id": "lmxnk2cuq",
+        "source": "Sample lineup",
+        "sort": 1797269851538
+      },
+      {
+        "name": "Starting six",
+        "system": "6-2",
+        "order": [
+          "SS",
+          "OH",
+          "MB",
+          "RS",
+          "OH2",
+          "MB2"
+        ],
+        "setters": [
+          "SS",
+          "S2"
+        ],
+        "swaps": [],
+        "subs": [
+          {
+            "in": "S2",
+            "out": "RS",
+            "rs": [
+              4,
+              5,
+              6
+            ]
+          }
+        ],
+        "liberos": [
+          "LL"
+        ],
+        "rotations": [
+          {
+            "r": 1,
+            "spots": {
+              "SS": [
+                0.913,
+                0.69
+              ],
+              "OH": [
+                0.833,
+                0.57
+              ],
+              "MB": [
+                0.267,
+                0.358
+              ],
+              "RS": [
+                0.029,
+                0.388
+              ],
+              "OH2": [
+                0.167,
+                0.66
+              ],
+              "LL": [
+                0.5,
+                0.68
+              ]
+            },
+            "calls": {
+              "OH": "5",
+              "MB": "1",
+              "RS": "4"
+            },
+            "libero": {
+              "id": "LL",
+              "replaces": "MB2"
+            },
+            "note": "",
+            "passers": [
+              "LL",
+              "OH2",
+              "OH"
+            ],
+            "lines": {
+              "OH": {
+                "to": [
+                  0.95,
+                  0.05
+                ],
+                "off": [
+                  0.211,
+                  0.056
+                ]
+              },
+              "MB": {
+                "to": [
+                  0.548,
+                  0.057
+                ],
+                "off": [
+                  0.032,
+                  0.261
+                ]
+              },
+              "RS": {
+                "to": [
+                  0.04,
+                  0.05
+                ],
+                "off": [
+                  -0.063,
+                  0.049
+                ]
+              }
+            }
+          },
+          {
+            "r": 2,
+            "spots": {
+              "OH": [
+                0.833,
+                0.66
+              ],
+              "MB": [
+                0.956,
+                0.345
+              ],
+              "RS": [
+                0.832,
+                0.095
+              ],
+              "OH2": [
+                0.167,
+                0.57
+              ],
+              "LL": [
+                0.5,
+                0.68
+              ],
+              "SS": [
+                0.711,
+                0.229
+              ]
+            },
+            "calls": {
+              "MB": "1",
+              "RS": "5",
+              "OH2": "4"
+            },
+            "libero": {
+              "id": "LL",
+              "replaces": "MB2"
+            },
+            "note": "",
+            "passers": [
+              "LL",
+              "OH",
+              "OH2"
+            ],
+            "lines": {
+              "MB": {
+                "to": [
+                  0.64,
+                  0.05
+                ],
+                "off": [
+                  -0.41,
+                  0.304
+                ]
+              },
+              "RS": {
+                "to": [
+                  0.95,
+                  0.05
+                ],
+                "off": [
+                  0.229,
+                  0.416
+                ]
+              },
+              "OH2": {
+                "to": [
+                  0.04,
+                  0.05
+                ],
+                "off": [
+                  -0.287,
+                  0.032
+                ]
+              }
+            }
+          },
+          {
+            "r": 3,
+            "spots": {
+              "LL": [
+                0.839,
+                0.76
+              ],
+              "RS": [
+                0.956,
+                0.306
+              ],
+              "OH2": [
+                0.203,
+                0.698
+              ],
+              "MB2": [
+                0.098,
+                0.115
+              ],
+              "SS": [
+                0.283,
+                0.234
+              ],
+              "OH": [
+                0.559,
+                0.772
+              ]
+            },
+            "calls": {
+              "RS": "5",
+              "OH2": "4",
+              "MB2": "1"
+            },
+            "libero": {
+              "id": "LL",
+              "replaces": "MB"
+            },
+            "note": "",
+            "passers": [
+              "LL",
+              "OH",
+              "OH2"
+            ],
+            "lines": {
+              "RS": {
+                "to": [
+                  0.95,
+                  0.05
+                ],
+                "off": [
+                  0,
+                  -0.02
+                ]
+              },
+              "OH2": {
+                "to": [
+                  0.04,
+                  0.05
+                ],
+                "off": [
+                  -0.221,
+                  0.14
+                ]
+              },
+              "MB2": {
+                "to": [
+                  0.508,
+                  0.078
+                ],
+                "off": [
+                  0.045,
+                  0.589
+                ]
+              }
+            }
+          },
+          {
+            "r": 4,
+            "spots": {
+              "S2": [
+                0.913,
+                0.69
+              ],
+              "OH2": [
+                0.833,
+                0.57
+              ],
+              "MB2": [
+                0.267,
+                0.358
+              ],
+              "SS": [
+                0.029,
+                0.388
+              ],
+              "OH": [
+                0.167,
+                0.66
+              ],
+              "LL": [
+                0.5,
+                0.68
+              ]
+            },
+            "calls": {
+              "OH2": "5",
+              "MB2": "1",
+              "SS": "4"
+            },
+            "libero": {
+              "id": "LL",
+              "replaces": "MB"
+            },
+            "note": "",
+            "passers": [
+              "LL",
+              "OH",
+              "OH2"
+            ],
+            "lines": {
+              "OH2": {
+                "to": [
+                  0.95,
+                  0.05
+                ],
+                "off": [
+                  0.211,
+                  0.056
+                ]
+              },
+              "MB2": {
+                "to": [
+                  0.548,
+                  0.057
+                ],
+                "off": [
+                  0.032,
+                  0.261
+                ]
+              },
+              "SS": {
+                "to": [
+                  0.04,
+                  0.05
+                ],
+                "off": [
+                  -0.063,
+                  0.049
+                ]
+              }
+            }
+          },
+          {
+            "r": 5,
+            "spots": {
+              "OH2": [
+                0.833,
+                0.66
+              ],
+              "MB2": [
+                0.956,
+                0.345
+              ],
+              "SS": [
+                0.832,
+                0.095
+              ],
+              "OH": [
+                0.167,
+                0.57
+              ],
+              "LL": [
+                0.5,
+                0.68
+              ],
+              "S2": [
+                0.711,
+                0.229
+              ]
+            },
+            "calls": {
+              "MB2": "1",
+              "SS": "5",
+              "OH": "4"
+            },
+            "libero": {
+              "id": "LL",
+              "replaces": "MB"
+            },
+            "note": "",
+            "passers": [
+              "LL",
+              "OH2",
+              "OH"
+            ],
+            "lines": {
+              "MB2": {
+                "to": [
+                  0.64,
+                  0.05
+                ],
+                "off": [
+                  -0.41,
+                  0.304
+                ]
+              },
+              "SS": {
+                "to": [
+                  0.95,
+                  0.05
+                ],
+                "off": [
+                  0.229,
+                  0.416
+                ]
+              },
+              "OH": {
+                "to": [
+                  0.04,
+                  0.05
+                ],
+                "off": [
+                  -0.287,
+                  0.032
+                ]
+              }
+            }
+          },
+          {
+            "r": 6,
+            "spots": {
+              "LL": [
+                0.839,
+                0.76
+              ],
+              "SS": [
+                0.956,
+                0.306
+              ],
+              "OH": [
+                0.203,
+                0.698
+              ],
+              "MB": [
+                0.098,
+                0.115
+              ],
+              "S2": [
+                0.283,
+                0.234
+              ],
+              "OH2": [
+                0.559,
+                0.772
+              ]
+            },
+            "calls": {
+              "SS": "5",
+              "OH": "4",
+              "MB": "1"
+            },
+            "libero": {
+              "id": "LL",
+              "replaces": "MB2"
+            },
+            "note": "",
+            "passers": [
+              "LL",
+              "OH2",
+              "OH"
+            ],
+            "lines": {
+              "SS": {
+                "to": [
+                  0.95,
+                  0.05
+                ],
+                "off": [
+                  0,
+                  -0.02
+                ]
+              },
+              "OH": {
+                "to": [
+                  0.04,
+                  0.05
+                ],
+                "off": [
+                  -0.221,
+                  0.14
+                ]
+              },
+              "MB": {
+                "to": [
+                  0.508,
+                  0.078
+                ],
+                "off": [
+                  0.045,
+                  0.589
+                ]
+              }
+            }
+          }
+        ],
+        "id": "lmxnk2cuqb",
+        "source": "Sample lineup",
+        "sort": 1797269851539
+      }
+    ]
+  }
+}
