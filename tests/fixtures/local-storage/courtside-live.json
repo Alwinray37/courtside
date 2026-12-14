@@ -1,0 +1,158 @@
+{
+  "lu": "lmxnk2djk",
+  "r": 1,
+  "startR": 1,
+  "serving": "them",
+  "us": 1,
+  "them": 1,
+  "subs": 0,
+  "start": [
+    "AS",
+    "CN",
+    "EF",
+    "GL",
+    "DP",
+    "FH"
+  ],
+  "slots": [
+    "AS",
+    "CN",
+    "EF",
+    "GL",
+    "DP",
+    "FH"
+  ],
+  "lab": [
+    "AS",
+    "CN",
+    "EF",
+    "GL",
+    "DP",
+    "FH"
+  ],
+  "lib": "JP",
+  "tie": {
+    "AS": 0,
+    "CN": 1,
+    "EF": 2,
+    "GL": 3,
+    "DP": 4,
+    "FH": 5
+  },
+  "partner": {},
+  "plans": [],
+  "names": {
+    "them": "Rivals VBC"
+  },
+  "log": [
+    "1-1 Lost serve. Receiving in rotation 1",
+    "1-0 Point on our serve",
+    "Start: we serve in rotation 1"
+  ],
+  "hist": [
+    {
+      "lu": "lmxnk2djk",
+      "r": 1,
+      "startR": 1,
+      "serving": "us",
+      "us": 0,
+      "them": 0,
+      "subs": 0,
+      "start": [
+        "AS",
+        "CN",
+        "EF",
+        "GL",
+        "DP",
+        "FH"
+      ],
+      "slots": [
+        "AS",
+        "CN",
+        "EF",
+        "GL",
+        "DP",
+        "FH"
+      ],
+      "lab": [
+        "AS",
+        "CN",
+        "EF",
+        "GL",
+        "DP",
+        "FH"
+      ],
+      "lib": "JP",
+      "tie": {
+        "AS": 0,
+        "CN": 1,
+        "EF": 2,
+        "GL": 3,
+        "DP": 4,
+        "FH": 5
+      },
+      "partner": {},
+      "plans": [],
+      "names": {
+        "them": "Rivals VBC"
+      },
+      "log": [
+        "Start: we serve in rotation 1"
+      ],
+      "pending": null
+    },
+    {
+      "lu": "lmxnk2djk",
+      "r": 1,
+      "startR": 1,
+      "serving": "us",
+      "us": 1,
+      "them": 0,
+      "subs": 0,
+      "start": [
+        "AS",
+        "CN",
+        "EF",
+        "GL",
+        "DP",
+        "FH"
+      ],
+      "slots": [
+        "AS",
+        "CN",
+        "EF",
+        "GL",
+        "DP",
+        "FH"
+      ],
+      "lab": [
+        "AS",
+        "CN",
+        "EF",
+        "GL",
+        "DP",
+        "FH"
+      ],
+      "lib": "JP",
+      "tie": {
+        "AS": 0,
+        "CN": 1,
+        "EF": 2,
+        "GL": 3,
+        "DP": 4,
+        "FH": 5
+      },
+      "partner": {},
+      "plans": [],
+      "names": {
+        "them": "Rivals VBC"
+      },
+      "log": [
+        "1-0 Point on our serve",
+        "Start: we serve in rotation 1"
+      ],
+      "pending": null
+    }
+  ],
+  "pending": null
+}

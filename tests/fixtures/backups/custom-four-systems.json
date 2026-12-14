@@ -1,0 +1,1744 @@
+{
+  "app": "courtside",
+  "v": 1,
+  "exportedAt": "2026-12-14T17:37:35.531Z",
+  "teams": {
+    "tmxnk2dfxf9h": {
+      "id": "tmxnk2dfxf9h",
+      "name": "Fixture Club 16U Gold",
+      "season": "2026-27",
+      "source": "custom",
+      "players": [
+        {
+          "id": "AS",
+          "first": "Avery",
+          "last": "Stone",
+          "roles": [
+            "S"
+          ],
+          "backRow": false,
+          "passer": false,
+          "jersey": "1",
+          "height": "",
+          "hand": "R",
+          "notes": "",
+          "calls": []
+        },
+        {
+          "id": "BR",
+          "first": "Blake",
+          "last": "Rivera",
+          "roles": [
+            "S"
+          ],
+          "backRow": false,
+          "passer": false,
+          "jersey": "2",
+          "height": "",
+          "hand": "R",
+          "notes": "",
+          "calls": []
+        },
+        {
+          "id": "CN",
+          "first": "Casey",
+          "last": "Nguyen",
+          "roles": [
+            "OH"
+          ],
+          "backRow": false,
+          "passer": false,
+          "jersey": "3",
+          "height": "",
+          "hand": "R",
+          "notes": "",
+          "calls": []
+        },
+        {
+          "id": "DP",
+          "first": "Devon",
+          "last": "Price",
+          "roles": [
+            "OH"
+          ],
+          "backRow": false,
+          "passer": false,
+          "jersey": "4",
+          "height": "",
+          "hand": "R",
+          "notes": "",
+          "calls": []
+        },
+        {
+          "id": "EF",
+          "first": "Emery",
+          "last": "Ford",
+          "roles": [
+            "M"
+          ],
+          "backRow": false,
+          "passer": false,
+          "jersey": "5",
+          "height": "",
+          "hand": "R",
+          "notes": "",
+          "calls": []
+        },
+        {
+          "id": "FH",
+          "first": "Finley",
+          "last": "Hart",
+          "roles": [
+            "M"
+          ],
+          "backRow": false,
+          "passer": false,
+          "jersey": "6",
+          "height": "",
+          "hand": "R",
+          "notes": "",
+          "calls": []
+        },
+        {
+          "id": "GL",
+          "first": "Gray",
+          "last": "Lopez",
+          "roles": [
+            "OPP"
+          ],
+          "backRow": false,
+          "passer": false,
+          "jersey": "7",
+          "height": "",
+          "hand": "L",
+          "notes": "",
+          "calls": []
+        },
+        {
+          "id": "HQ",
+          "first": "Harper",
+          "last": "Quinn",
+          "roles": [
+            "OH",
+            "OPP"
+          ],
+          "backRow": true,
+          "passer": false,
+          "jersey": "8",
+          "height": "",
+          "hand": "R",
+          "notes": "",
+          "calls": []
+        },
+        {
+          "id": "IS",
+          "first": "Indigo",
+          "last": "Shaw",
+          "roles": [
+            "M"
+          ],
+          "backRow": false,
+          "passer": false,
+          "jersey": "9",
+          "height": "",
+          "hand": "R",
+          "notes": "",
+          "calls": []
+        },
+        {
+          "id": "JP",
+          "first": "Jules",
+          "last": "Park",
+          "roles": [
+            "L"
+          ],
+          "backRow": false,
+          "passer": false,
+          "jersey": "10",
+          "height": "",
+          "hand": "R",
+          "notes": "",
+          "calls": []
+        },
+        {
+          "id": "KB",
+          "first": "Kai",
+          "last": "Brooks",
+          "roles": [
+            "L"
+          ],
+          "backRow": false,
+          "passer": false,
+          "jersey": "11",
+          "height": "",
+          "hand": "R",
+          "notes": "",
+          "calls": []
+        },
+        {
+          "id": "LR",
+          "first": "Logan",
+          "last": "Reed",
+          "roles": [
+            "DS"
+          ],
+          "backRow": false,
+          "passer": true,
+          "jersey": "12",
+          "height": "",
+          "hand": "R",
+          "notes": "",
+          "calls": []
+        }
+      ],
+      "glossary": [
+        {
+          "code": "High",
+          "confirmed": true,
+          "desc": "High ball to the left antenna. Easiest set off a bad pass; gives the hitter time but lets the block set up.",
+          "h": 5,
+          "oneFoot": false,
+          "roles": [
+            "OH",
+            "OPP"
+          ],
+          "row": "F",
+          "tempo": 3,
+          "x": 0.04,
+          "rel": false
+        },
+        {
+          "code": "Hut",
+          "confirmed": true,
+          "desc": "Left-side set between a Go and a High: a little more time than a Go, still beats a slow middle.",
+          "h": 3,
+          "oneFoot": false,
+          "roles": [
+            "OH"
+          ],
+          "row": "F",
+          "tempo": 2,
+          "x": 0.05,
+          "rel": false
+        },
+        {
+          "code": "Go",
+          "confirmed": false,
+          "desc": "Fast outside set to the left antenna. Keeps their middle from closing.",
+          "h": 2,
+          "oneFoot": false,
+          "roles": [
+            "OH"
+          ],
+          "row": "F",
+          "tempo": 2,
+          "x": 0.06,
+          "rel": false
+        },
+        {
+          "code": "Rip",
+          "confirmed": true,
+          "desc": "Medium set between the left pin and the middle (a \"32\"). Often run over the top of a 3.",
+          "h": 3,
+          "oneFoot": false,
+          "roles": [
+            "OH",
+            "OPP"
+          ],
+          "row": "F",
+          "tempo": 2,
+          "x": 0.27,
+          "rel": false
+        },
+        {
+          "code": "3",
+          "confirmed": false,
+          "desc": "Quick between the middle and the left (a \"31\" or Gap). Attacks the seam between their right-side and middle blockers.",
+          "h": 1,
+          "oneFoot": false,
+          "roles": [
+            "M",
+            "OH"
+          ],
+          "row": "F",
+          "tempo": 1,
+          "x": 0.4,
+          "rel": true,
+          "off": -0.27
+        },
+        {
+          "code": "Push 1",
+          "confirmed": true,
+          "desc": "Quick pushed a little left of a normal 1.",
+          "h": 1,
+          "oneFoot": false,
+          "roles": [
+            "M"
+          ],
+          "row": "F",
+          "tempo": 1,
+          "x": 0.5,
+          "rel": true,
+          "off": -0.17
+        },
+        {
+          "code": "1",
+          "confirmed": false,
+          "desc": "Quick right in front of the setter. The hitter is in the air before the set.",
+          "h": 1,
+          "oneFoot": false,
+          "roles": [
+            "M"
+          ],
+          "row": "F",
+          "tempo": 1,
+          "x": 0.6,
+          "rel": true,
+          "off": -0.07
+        },
+        {
+          "code": "Meter",
+          "confirmed": true,
+          "desc": "Lower, faster version of the 2 in the middle.",
+          "h": 2,
+          "oneFoot": false,
+          "roles": [
+            "M",
+            "OH"
+          ],
+          "row": "F",
+          "tempo": 2,
+          "x": 0.56,
+          "rel": true,
+          "off": -0.11
+        },
+        {
+          "code": "2",
+          "confirmed": false,
+          "desc": "Higher set in the middle. Forgiving off a so-so pass; the X/tandem set behind a quick.",
+          "h": 3,
+          "oneFoot": false,
+          "roles": [
+            "M",
+            "OH"
+          ],
+          "row": "F",
+          "tempo": 2,
+          "x": 0.54,
+          "rel": true,
+          "off": -0.13
+        },
+        {
+          "code": "Back 1",
+          "confirmed": false,
+          "desc": "Quick just behind the setter.",
+          "h": 1,
+          "oneFoot": false,
+          "roles": [
+            "M"
+          ],
+          "row": "F",
+          "tempo": 1,
+          "x": 0.76,
+          "rel": true,
+          "off": 0.09
+        },
+        {
+          "code": "Back Gap",
+          "confirmed": false,
+          "desc": "Set in the gap behind the setter (a \"Back 2\").",
+          "h": 2,
+          "oneFoot": false,
+          "roles": [
+            "M",
+            "OPP"
+          ],
+          "row": "F",
+          "tempo": 2,
+          "x": 0.82,
+          "rel": true,
+          "off": 0.15
+        },
+        {
+          "code": "Slide",
+          "confirmed": false,
+          "desc": "Middle runs parallel to the net behind the setter and jumps off one foot. Stretches their middle to the right pin.",
+          "h": 2,
+          "oneFoot": true,
+          "roles": [
+            "M"
+          ],
+          "row": "F",
+          "tempo": 1,
+          "x": 0.92,
+          "rel": true,
+          "off": 0.25
+        },
+        {
+          "code": "Red",
+          "confirmed": false,
+          "desc": "Fast set to the right antenna.",
+          "h": 2,
+          "oneFoot": false,
+          "roles": [
+            "OPP",
+            "M",
+            "OH"
+          ],
+          "row": "F",
+          "tempo": 2,
+          "x": 0.94,
+          "rel": false
+        },
+        {
+          "code": "5",
+          "confirmed": true,
+          "desc": "High set to the right antenna.",
+          "h": 5,
+          "oneFoot": false,
+          "roles": [
+            "OPP",
+            "OH"
+          ],
+          "row": "F",
+          "tempo": 3,
+          "x": 0.95,
+          "rel": false
+        },
+        {
+          "code": "A",
+          "confirmed": true,
+          "desc": "Back-row attack from the left side (zone 5).",
+          "h": 3,
+          "oneFoot": false,
+          "roles": [
+            "OH"
+          ],
+          "row": "B",
+          "tempo": 2,
+          "x": 0.12,
+          "rel": false
+        },
+        {
+          "code": "30",
+          "confirmed": true,
+          "desc": "Back-row set into the seam between their middle blocker and their right-side blocker.",
+          "h": 3,
+          "oneFoot": false,
+          "roles": [
+            "OH",
+            "OPP"
+          ],
+          "row": "B",
+          "tempo": 2,
+          "x": 0.35,
+          "seam": "L",
+          "rel": false
+        },
+        {
+          "code": "Pipe",
+          "confirmed": true,
+          "desc": "Back-row attack through the middle. Keeps their middle blocker home.",
+          "h": 3,
+          "oneFoot": false,
+          "roles": [
+            "OH",
+            "OPP"
+          ],
+          "row": "B",
+          "tempo": 2,
+          "x": 0.5,
+          "rel": false
+        },
+        {
+          "code": "Bic",
+          "confirmed": false,
+          "desc": "Back-row quick through the middle. Lower and faster than a Pipe; pairs with a 1 or 3.",
+          "h": 2,
+          "oneFoot": false,
+          "roles": [
+            "OH"
+          ],
+          "row": "B",
+          "tempo": 1,
+          "x": 0.5,
+          "rel": false
+        },
+        {
+          "code": "40",
+          "confirmed": true,
+          "desc": "Back-row set into the seam between their middle blocker and their outside-hitter blocker.",
+          "h": 3,
+          "oneFoot": false,
+          "roles": [
+            "OH",
+            "OPP"
+          ],
+          "row": "B",
+          "tempo": 2,
+          "x": 0.65,
+          "seam": "R",
+          "rel": false
+        },
+        {
+          "code": "D",
+          "confirmed": false,
+          "desc": "Back-row attack from the right side (zone 1).",
+          "h": 3,
+          "oneFoot": false,
+          "roles": [
+            "OPP",
+            "OH"
+          ],
+          "row": "B",
+          "tempo": 2,
+          "x": 0.86,
+          "rel": false
+        },
+        {
+          "code": "4",
+          "confirmed": true,
+          "desc": "High ball to the left pin (the standard outside set). Easiest set off a bad pass; gives the hitter time but lets the block set up.",
+          "h": 5,
+          "oneFoot": false,
+          "roles": [
+            "OH",
+            "OPP"
+          ],
+          "row": "F",
+          "tempo": 3,
+          "x": 0.04,
+          "rel": false
+        }
+      ],
+      "subLimit": 15,
+      "createdAt": "2026-12-14T17:37:32.301Z",
+      "relV2": 1,
+      "glossaryRel": 1,
+      "subV": 1,
+      "updatedAt": "2026-12-14T17:37:35.531Z"
+    }
+  },
+  "lineups": {
+    "tmxnk2dfxf9h": [
+      {
+        "id": "lmxnk2djk",
+        "name": "Fixture 5-1",
+        "system": "5-1",
+        "order": [
+          "AS",
+          "CN",
+          "EF",
+          "GL",
+          "DP",
+          "FH"
+        ],
+        "setters": [
+          "AS"
+        ],
+        "swaps": [],
+        "subs": [],
+        "liberos": [
+          "JP",
+          "KB"
+        ],
+        "rotations": [
+          {
+            "r": 1,
+            "spots": {
+              "AS": [
+                0.978,
+                0.778
+              ],
+              "CN": [
+                0.833,
+                0.57
+              ],
+              "EF": [
+                0.267,
+                0.358
+              ],
+              "GL": [
+                0.029,
+                0.388
+              ],
+              "FH": [
+                0.5,
+                0.68
+              ],
+              "JP": [
+                0.167,
+                0.66
+              ]
+            },
+            "calls": {
+              "CN": "5",
+              "EF": "1",
+              "GL": "4"
+            },
+            "libero": {
+              "id": "JP",
+              "replaces": "DP"
+            },
+            "note": "",
+            "passers": [
+              "CN",
+              "JP",
+              "FH"
+            ]
+          },
+          {
+            "r": 2,
+            "spots": {
+              "EF": [
+                0.956,
+                0.345
+              ],
+              "GL": [
+                0.832,
+                0.095
+              ],
+              "DP": [
+                0.167,
+                0.57
+              ],
+              "AS": [
+                0.711,
+                0.229
+              ],
+              "FH": [
+                0.5,
+                0.68
+              ],
+              "JP": [
+                0.833,
+                0.66
+              ]
+            },
+            "calls": {
+              "EF": "1",
+              "GL": "5",
+              "DP": "4"
+            },
+            "libero": {
+              "id": "JP",
+              "replaces": "CN"
+            },
+            "note": "",
+            "passers": [
+              "JP",
+              "DP",
+              "FH"
+            ],
+            "lines": {
+              "EF": {
+                "to": [
+                  0.6,
+                  0.05
+                ],
+                "off": [
+                  0.178,
+                  -0.015
+                ]
+              },
+              "GL": {
+                "to": [
+                  0.95,
+                  0.05
+                ],
+                "off": [
+                  -0.059,
+                  -0.002
+                ]
+              },
+              "DP": {
+                "to": [
+                  0.04,
+                  0.05
+                ],
+                "off": [
+                  0.064,
+                  -0.026
+                ]
+              },
+              "AS": {
+                "to": [
+                  0.711,
+                  0.4033333333333333
+                ],
+                "off": [
+                  0,
+                  0
+                ]
+              }
+            }
+          },
+          {
+            "r": 3,
+            "spots": {
+              "GL": [
+                0.956,
+                0.306
+              ],
+              "DP": [
+                0.203,
+                0.698
+              ],
+              "FH": [
+                0.098,
+                0.115
+              ],
+              "AS": [
+                0.283,
+                0.234
+              ],
+              "EF": [
+                0.839,
+                0.76
+              ],
+              "JP": [
+                0.559,
+                0.772
+              ]
+            },
+            "calls": {
+              "GL": "5",
+              "DP": "4",
+              "FH": "1"
+            },
+            "libero": {
+              "id": "JP",
+              "replaces": "CN"
+            },
+            "note": "",
+            "passers": [
+              "EF",
+              "DP",
+              "JP"
+            ]
+          },
+          {
+            "r": 4,
+            "spots": {
+              "GL": [
+                0.83,
+                0.86
+              ],
+              "DP": [
+                0.833,
+                0.57
+              ],
+              "FH": [
+                0.65,
+                0.36
+              ],
+              "AS": [
+                0.55,
+                0.08
+              ],
+              "EF": [
+                0.5,
+                0.68
+              ],
+              "JP": [
+                0.167,
+                0.66
+              ]
+            },
+            "calls": {
+              "DP": "4",
+              "FH": "1"
+            },
+            "libero": {
+              "id": "JP",
+              "replaces": "CN"
+            },
+            "note": "",
+            "passers": [
+              "EF",
+              "JP",
+              "DP"
+            ]
+          },
+          {
+            "r": 5,
+            "spots": {
+              "FH": [
+                0.65,
+                0.36
+              ],
+              "AS": [
+                0.55,
+                0.08
+              ],
+              "CN": [
+                0.167,
+                0.57
+              ],
+              "GL": [
+                0.6,
+                0.86
+              ],
+              "EF": [
+                0.5,
+                0.68
+              ],
+              "JP": [
+                0.833,
+                0.66
+              ]
+            },
+            "calls": {
+              "FH": "1",
+              "CN": "4"
+            },
+            "libero": {
+              "id": "JP",
+              "replaces": "DP"
+            },
+            "note": "",
+            "passers": [
+              "EF",
+              "JP",
+              "CN"
+            ]
+          },
+          {
+            "r": 6,
+            "spots": {
+              "AS": [
+                0.933,
+                0.08
+              ],
+              "CN": [
+                0.833,
+                0.57
+              ],
+              "EF": [
+                0.57,
+                0.36
+              ],
+              "GL": [
+                0.067,
+                0.86
+              ],
+              "FH": [
+                0.5,
+                0.68
+              ],
+              "JP": [
+                0.167,
+                0.66
+              ]
+            },
+            "calls": {
+              "CN": "4",
+              "EF": "1"
+            },
+            "libero": {
+              "id": "JP",
+              "replaces": "DP"
+            },
+            "note": "",
+            "passers": [
+              "FH",
+              "JP",
+              "CN"
+            ]
+          }
+        ],
+        "source": "Built 12/14/2026",
+        "sort": 1797269852440,
+        "updatedAt": "2026-12-14T17:37:34.852Z",
+        "liveStart": {
+          "start": [
+            "AS",
+            "CN",
+            "EF",
+            "GL",
+            "DP",
+            "FH"
+          ],
+          "startR": 1,
+          "lib": "JP",
+          "plans": [],
+          "names": {
+            "them": "Rivals VBC"
+          }
+        }
+      },
+      {
+        "id": "lmxnk2doq",
+        "name": "Fixture 5-2",
+        "system": "5-2",
+        "order": [
+          "AS",
+          "CN",
+          "EF",
+          "GL",
+          "DP",
+          "FH"
+        ],
+        "setters": [
+          "AS",
+          "BR"
+        ],
+        "swaps": [
+          {
+            "starter": "AS",
+            "sub": "BR"
+          }
+        ],
+        "subs": [],
+        "liberos": [
+          "JP",
+          "KB"
+        ],
+        "rotations": [
+          {
+            "r": 1,
+            "spots": {
+              "AS": [
+                0.913,
+                0.69
+              ],
+              "CN": [
+                0.833,
+                0.57
+              ],
+              "EF": [
+                0.267,
+                0.358
+              ],
+              "GL": [
+                0.029,
+                0.388
+              ],
+              "DP": [
+                0.167,
+                0.66
+              ],
+              "JP": [
+                0.5,
+                0.68
+              ]
+            },
+            "calls": {
+              "CN": "5",
+              "EF": "1",
+              "GL": "4"
+            },
+            "libero": {
+              "id": "JP",
+              "replaces": "FH"
+            },
+            "note": "",
+            "passers": [
+              "CN",
+              "DP",
+              "JP"
+            ]
+          },
+          {
+            "r": 2,
+            "spots": {
+              "CN": [
+                0.833,
+                0.66
+              ],
+              "EF": [
+                0.956,
+                0.345
+              ],
+              "GL": [
+                0.832,
+                0.095
+              ],
+              "DP": [
+                0.167,
+                0.57
+              ],
+              "JP": [
+                0.5,
+                0.68
+              ],
+              "AS": [
+                0.711,
+                0.229
+              ]
+            },
+            "calls": {
+              "EF": "1",
+              "GL": "5",
+              "DP": "4"
+            },
+            "libero": {
+              "id": "JP",
+              "replaces": "FH"
+            },
+            "note": "",
+            "passers": [
+              "CN",
+              "DP",
+              "JP"
+            ]
+          },
+          {
+            "r": 3,
+            "spots": {
+              "JP": [
+                0.839,
+                0.76
+              ],
+              "GL": [
+                0.956,
+                0.306
+              ],
+              "DP": [
+                0.203,
+                0.698
+              ],
+              "FH": [
+                0.098,
+                0.115
+              ],
+              "AS": [
+                0.283,
+                0.234
+              ],
+              "CN": [
+                0.559,
+                0.772
+              ]
+            },
+            "calls": {
+              "GL": "5",
+              "DP": "4",
+              "FH": "1"
+            },
+            "libero": {
+              "id": "JP",
+              "replaces": "EF"
+            },
+            "note": "",
+            "passers": [
+              "JP",
+              "DP",
+              "CN"
+            ]
+          },
+          {
+            "r": 4,
+            "spots": {
+              "GL": [
+                0.83,
+                0.86
+              ],
+              "DP": [
+                0.833,
+                0.57
+              ],
+              "FH": [
+                0.65,
+                0.36
+              ],
+              "BR": [
+                0.55,
+                0.08
+              ],
+              "CN": [
+                0.167,
+                0.66
+              ],
+              "JP": [
+                0.5,
+                0.68
+              ]
+            },
+            "calls": {
+              "DP": "4",
+              "FH": "1"
+            },
+            "libero": {
+              "id": "JP",
+              "replaces": "EF"
+            },
+            "note": "",
+            "passers": [
+              "JP",
+              "CN",
+              "DP"
+            ]
+          },
+          {
+            "r": 5,
+            "spots": {
+              "DP": [
+                0.833,
+                0.66
+              ],
+              "FH": [
+                0.65,
+                0.36
+              ],
+              "BR": [
+                0.55,
+                0.08
+              ],
+              "CN": [
+                0.167,
+                0.57
+              ],
+              "JP": [
+                0.5,
+                0.68
+              ],
+              "GL": [
+                0.6,
+                0.86
+              ]
+            },
+            "calls": {
+              "FH": "1",
+              "CN": "4"
+            },
+            "libero": {
+              "id": "JP",
+              "replaces": "EF"
+            },
+            "note": "",
+            "passers": [
+              "JP",
+              "DP",
+              "CN"
+            ]
+          },
+          {
+            "r": 6,
+            "spots": {
+              "JP": [
+                0.5,
+                0.68
+              ],
+              "BR": [
+                0.933,
+                0.08
+              ],
+              "CN": [
+                0.833,
+                0.57
+              ],
+              "EF": [
+                0.57,
+                0.36
+              ],
+              "GL": [
+                0.067,
+                0.86
+              ],
+              "DP": [
+                0.167,
+                0.66
+              ]
+            },
+            "calls": {
+              "CN": "4",
+              "EF": "1"
+            },
+            "libero": {
+              "id": "JP",
+              "replaces": "FH"
+            },
+            "note": "",
+            "passers": [
+              "JP",
+              "DP",
+              "CN"
+            ]
+          }
+        ],
+        "source": "Built 12/14/2026",
+        "sort": 1797269852619,
+        "updatedAt": "2026-12-14T17:37:32.632Z"
+      },
+      {
+        "id": "lmxnk2dsw",
+        "name": "Fixture 6-2",
+        "system": "6-2",
+        "order": [
+          "AS",
+          "CN",
+          "EF",
+          "BR",
+          "DP",
+          "FH"
+        ],
+        "setters": [
+          "AS",
+          "BR"
+        ],
+        "swaps": [],
+        "subs": [],
+        "liberos": [
+          "JP",
+          "KB"
+        ],
+        "rotations": [
+          {
+            "r": 1,
+            "spots": {
+              "AS": [
+                0.913,
+                0.69
+              ],
+              "CN": [
+                0.833,
+                0.57
+              ],
+              "EF": [
+                0.267,
+                0.358
+              ],
+              "BR": [
+                0.029,
+                0.388
+              ],
+              "DP": [
+                0.167,
+                0.66
+              ],
+              "JP": [
+                0.5,
+                0.68
+              ]
+            },
+            "calls": {
+              "CN": "5",
+              "EF": "1",
+              "BR": "4"
+            },
+            "libero": {
+              "id": "JP",
+              "replaces": "FH"
+            },
+            "note": "",
+            "passers": [
+              "CN",
+              "DP",
+              "JP"
+            ]
+          },
+          {
+            "r": 2,
+            "spots": {
+              "CN": [
+                0.833,
+                0.66
+              ],
+              "EF": [
+                0.956,
+                0.345
+              ],
+              "BR": [
+                0.832,
+                0.095
+              ],
+              "DP": [
+                0.167,
+                0.57
+              ],
+              "JP": [
+                0.5,
+                0.68
+              ],
+              "AS": [
+                0.711,
+                0.229
+              ]
+            },
+            "calls": {
+              "EF": "1",
+              "BR": "5",
+              "DP": "4"
+            },
+            "libero": {
+              "id": "JP",
+              "replaces": "FH"
+            },
+            "note": "",
+            "passers": [
+              "CN",
+              "DP",
+              "JP"
+            ]
+          },
+          {
+            "r": 3,
+            "spots": {
+              "JP": [
+                0.839,
+                0.76
+              ],
+              "BR": [
+                0.956,
+                0.306
+              ],
+              "DP": [
+                0.203,
+                0.698
+              ],
+              "FH": [
+                0.098,
+                0.115
+              ],
+              "AS": [
+                0.283,
+                0.234
+              ],
+              "CN": [
+                0.559,
+                0.772
+              ]
+            },
+            "calls": {
+              "BR": "5",
+              "DP": "4",
+              "FH": "1"
+            },
+            "libero": {
+              "id": "JP",
+              "replaces": "EF"
+            },
+            "note": "",
+            "passers": [
+              "JP",
+              "DP",
+              "CN"
+            ]
+          },
+          {
+            "r": 4,
+            "spots": {
+              "BR": [
+                0.913,
+                0.69
+              ],
+              "DP": [
+                0.833,
+                0.57
+              ],
+              "FH": [
+                0.267,
+                0.358
+              ],
+              "AS": [
+                0.029,
+                0.388
+              ],
+              "CN": [
+                0.167,
+                0.66
+              ],
+              "JP": [
+                0.5,
+                0.68
+              ]
+            },
+            "calls": {
+              "DP": "5",
+              "FH": "1",
+              "AS": "4"
+            },
+            "libero": {
+              "id": "JP",
+              "replaces": "EF"
+            },
+            "note": "",
+            "passers": [
+              "DP",
+              "CN",
+              "JP"
+            ]
+          },
+          {
+            "r": 5,
+            "spots": {
+              "DP": [
+                0.833,
+                0.66
+              ],
+              "FH": [
+                0.956,
+                0.345
+              ],
+              "AS": [
+                0.832,
+                0.095
+              ],
+              "CN": [
+                0.167,
+                0.57
+              ],
+              "JP": [
+                0.5,
+                0.68
+              ],
+              "BR": [
+                0.711,
+                0.229
+              ]
+            },
+            "calls": {
+              "FH": "1",
+              "AS": "5",
+              "CN": "4"
+            },
+            "libero": {
+              "id": "JP",
+              "replaces": "EF"
+            },
+            "note": "",
+            "passers": [
+              "DP",
+              "CN",
+              "JP"
+            ]
+          },
+          {
+            "r": 6,
+            "spots": {
+              "JP": [
+                0.839,
+                0.76
+              ],
+              "AS": [
+                0.956,
+                0.306
+              ],
+              "CN": [
+                0.203,
+                0.698
+              ],
+              "EF": [
+                0.098,
+                0.115
+              ],
+              "BR": [
+                0.283,
+                0.234
+              ],
+              "DP": [
+                0.559,
+                0.772
+              ]
+            },
+            "calls": {
+              "AS": "5",
+              "CN": "4",
+              "EF": "1"
+            },
+            "libero": {
+              "id": "JP",
+              "replaces": "FH"
+            },
+            "note": "",
+            "passers": [
+              "JP",
+              "CN",
+              "DP"
+            ]
+          }
+        ],
+        "source": "Built 12/14/2026",
+        "sort": 1797269852768,
+        "updatedAt": "2026-12-14T17:37:32.782Z"
+      },
+      {
+        "id": "lmxnk2dwm",
+        "name": "Fixture 4-2",
+        "system": "4-2",
+        "order": [
+          "AS",
+          "CN",
+          "EF",
+          "BR",
+          "DP",
+          "FH"
+        ],
+        "setters": [
+          "AS",
+          "BR"
+        ],
+        "swaps": [],
+        "subs": [],
+        "liberos": [
+          "JP",
+          "KB"
+        ],
+        "rotations": [
+          {
+            "r": 1,
+            "spots": {
+              "AS": [
+                0.83,
+                0.86
+              ],
+              "CN": [
+                0.833,
+                0.57
+              ],
+              "EF": [
+                0.65,
+                0.36
+              ],
+              "BR": [
+                0.55,
+                0.08
+              ],
+              "DP": [
+                0.167,
+                0.66
+              ],
+              "JP": [
+                0.5,
+                0.68
+              ]
+            },
+            "calls": {
+              "CN": "4",
+              "EF": "1"
+            },
+            "libero": {
+              "id": "JP",
+              "replaces": "FH"
+            },
+            "note": "",
+            "passers": [
+              "JP",
+              "DP",
+              "CN"
+            ]
+          },
+          {
+            "r": 2,
+            "spots": {
+              "CN": [
+                0.833,
+                0.66
+              ],
+              "EF": [
+                0.65,
+                0.36
+              ],
+              "BR": [
+                0.55,
+                0.08
+              ],
+              "DP": [
+                0.167,
+                0.57
+              ],
+              "JP": [
+                0.5,
+                0.68
+              ],
+              "AS": [
+                0.6,
+                0.86
+              ]
+            },
+            "calls": {
+              "EF": "1",
+              "DP": "4"
+            },
+            "libero": {
+              "id": "JP",
+              "replaces": "FH"
+            },
+            "note": "",
+            "passers": [
+              "JP",
+              "CN",
+              "DP"
+            ]
+          },
+          {
+            "r": 3,
+            "spots": {
+              "JP": [
+                0.5,
+                0.68
+              ],
+              "BR": [
+                0.933,
+                0.08
+              ],
+              "DP": [
+                0.833,
+                0.57
+              ],
+              "FH": [
+                0.57,
+                0.36
+              ],
+              "AS": [
+                0.067,
+                0.86
+              ],
+              "CN": [
+                0.167,
+                0.66
+              ]
+            },
+            "calls": {
+              "DP": "4",
+              "FH": "1"
+            },
+            "libero": {
+              "id": "JP",
+              "replaces": "EF"
+            },
+            "note": "",
+            "passers": [
+              "JP",
+              "CN",
+              "DP"
+            ]
+          },
+          {
+            "r": 4,
+            "spots": {
+              "BR": [
+                0.83,
+                0.86
+              ],
+              "DP": [
+                0.833,
+                0.57
+              ],
+              "FH": [
+                0.65,
+                0.36
+              ],
+              "AS": [
+                0.55,
+                0.08
+              ],
+              "CN": [
+                0.167,
+                0.66
+              ],
+              "JP": [
+                0.5,
+                0.68
+              ]
+            },
+            "calls": {
+              "DP": "4",
+              "FH": "1"
+            },
+            "libero": {
+              "id": "JP",
+              "replaces": "EF"
+            },
+            "note": "",
+            "passers": [
+              "JP",
+              "CN",
+              "DP"
+            ]
+          },
+          {
+            "r": 5,
+            "spots": {
+              "DP": [
+                0.833,
+                0.66
+              ],
+              "FH": [
+                0.65,
+                0.36
+              ],
+              "AS": [
+                0.55,
+                0.08
+              ],
+              "CN": [
+                0.167,
+                0.57
+              ],
+              "JP": [
+                0.5,
+                0.68
+              ],
+              "BR": [
+                0.6,
+                0.86
+              ]
+            },
+            "calls": {
+              "FH": "1",
+              "CN": "4"
+            },
+            "libero": {
+              "id": "JP",
+              "replaces": "EF"
+            },
+            "note": "",
+            "passers": [
+              "JP",
+              "DP",
+              "CN"
+            ]
+          },
+          {
+            "r": 6,
+            "spots": {
+              "JP": [
+                0.5,
+                0.68
+              ],
+              "AS": [
+                0.933,
+                0.08
+              ],
+              "CN": [
+                0.833,
+                0.57
+              ],
+              "EF": [
+                0.57,
+                0.36
+              ],
+              "BR": [
+                0.067,
+                0.86
+              ],
+              "DP": [
+                0.167,
+                0.66
+              ]
+            },
+            "calls": {
+              "CN": "4",
+              "EF": "1"
+            },
+            "libero": {
+              "id": "JP",
+              "replaces": "FH"
+            },
+            "note": "",
+            "passers": [
+              "JP",
+              "DP",
+              "CN"
+            ]
+          }
+        ],
+        "source": "Built 12/14/2026",
+        "sort": 1797269852902,
+        "updatedAt": "2026-12-14T17:37:32.914Z"
+      }
+    ]
+  }
+}
