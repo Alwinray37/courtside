@@ -1,6 +1,9 @@
-export function createRotations(ctx) {
-  const { P, ROMAN, S, analysis, courtSVG, curL, ensureSpots, esc, fixPanel, frontRowList, full, ghostsFor, isF, legend, nm, statusOf, ENG } = ctx;
-function rotView() {
+import { S } from './state.js';
+import { esc } from './util.js';
+import { ENG } from './engine.js';
+import { legend } from './board.js';
+import { P, ROMAN, analysis, courtSVG, curL, ensureSpots, fixPanel, frontRowList, full, ghostsFor, isF, nm, statusOf } from './app.js';
+export function rotView() {
   const L = curL();
   if (!L) return `<div class="empty"><b>No lineups yet</b>Add your first lineup with “New lineup”.</div>`;
   let errs = 0, warns = 0; const chips = [];
@@ -25,7 +28,7 @@ function rotView() {
   <div class="legend" style="margin-top:22px">${legend()}</div>`;
 }
 
-function serveView() {
+export function serveView() {
   const L = curL(); if (!L) return '';
   const cy = ENG.cycle(L, S.team);
   const slots = L.order.map((id, i) => {
@@ -53,5 +56,3 @@ const ordinal = n => n + (['th', 'st', 'nd', 'rd'][n % 10 > 3 || [11, 12, 13].in
 function nameIn(c, z) { const id = c.zones[z]; const cls = id === c.setter ? 'style="color:var(--warn);font-weight:700"' : c.libero && c.libero.id === id ? 'style="color:var(--lib);font-weight:700"' : ''; return `<span ${cls}>${esc(nm(id))}</span>`; }
 
 
-  return { rotView, serveView };
-}

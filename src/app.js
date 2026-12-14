@@ -1,40 +1,37 @@
-import { createStorage } from './storage.js';
-import { createBoard } from './board.js';
-import { createRotations } from './rotations.js';
-import { createLiveSet } from './live-set.js';
-import { createRoster } from './roster.js';
-import { createSetLibrary } from './set-library.js';
-import { ENG, allP, RT } from './engine.js';
+import { S, DB } from './state.js';
+import { esc, clone, toast } from './util.js';
+import { loadStore, writeStore, persist, saveLineup, saveTeam, saveBadge } from './storage.js';
+import { withLibMode, boardView, legend } from './board.js';
+import { rotView, serveView } from './rotations.js';
+import { liveLoad, liveSave, liveNew, livePoint, liveSetRot, liveSubAnswer, liveManualSub, liveView } from './live-set.js';
+import { rosterView } from './roster.js';
+import { UNREL_V2, applyTarget, relInit, subInit, setTarget, sxLabel, callsView } from './set-library.js';
+import { ENG } from './engine.js';
 /* ===== App ===== */
-(() => {
 const SEASON_DEFAULT = '2026-27';
 const GLOSSARY = [{"code": "High", "confirmed": true, "desc": "High ball to the left antenna. Easiest set off a bad pass; gives the hitter time but lets the block set up.", "h": 5, "oneFoot": false, "roles": ["OH", "OPP"], "row": "F", "tempo": 3, "x": 0.04}, {"code": "Hut", "confirmed": true, "desc": "Left-side set between a Go and a High: a little more time than a Go, still beats a slow middle.", "h": 3, "oneFoot": false, "roles": ["OH"], "row": "F", "tempo": 2, "x": 0.05}, {"code": "Go", "confirmed": false, "desc": "Fast outside set to the left antenna. Keeps their middle from closing.", "h": 2, "oneFoot": false, "roles": ["OH"], "row": "F", "tempo": 2, "x": 0.06}, {"code": "Rip", "confirmed": true, "desc": "Medium set between the left pin and the middle (a \"32\"). Often run over the top of a 3.", "h": 3, "oneFoot": false, "roles": ["OH", "OPP"], "row": "F", "tempo": 2, "x": 0.27}, {"code": "3", "confirmed": false, "desc": "Quick between the middle and the left (a \"31\" or Gap). Attacks the seam between their right-side and middle blockers.", "h": 1, "oneFoot": false, "roles": ["M", "OH"], "row": "F", "tempo": 1, "x": 0.4}, {"code": "Push 1", "confirmed": true, "desc": "Quick pushed a little left of a normal 1.", "h": 1, "oneFoot": false, "roles": ["M"], "row": "F", "tempo": 1, "x": 0.5}, {"code": "1", "confirmed": false, "desc": "Quick right in front of the setter. The hitter is in the air before the set.", "h": 1, "oneFoot": false, "roles": ["M"], "row": "F", "tempo": 1, "x": 0.6}, {"code": "Meter", "confirmed": true, "desc": "Lower, faster version of the 2 in the middle.", "h": 2, "oneFoot": false, "roles": ["M", "OH"], "row": "F", "tempo": 2, "x": 0.56}, {"code": "2", "confirmed": false, "desc": "Higher set in the middle. Forgiving off a so-so pass; the X/tandem set behind a quick.", "h": 3, "oneFoot": false, "roles": ["M", "OH"], "row": "F", "tempo": 2, "x": 0.54}, {"code": "Back 1", "confirmed": false, "desc": "Quick just behind the setter.", "h": 1, "oneFoot": false, "roles": ["M"], "row": "F", "tempo": 1, "x": 0.76}, {"code": "Back Gap", "confirmed": false, "desc": "Set in the gap behind the setter (a \"Back 2\").", "h": 2, "oneFoot": false, "roles": ["M", "OPP"], "row": "F", "tempo": 2, "x": 0.82}, {"code": "Slide", "confirmed": false, "desc": "Middle runs parallel to the net behind the setter and jumps off one foot. Stretches their middle to the right pin.", "h": 2, "oneFoot": true, "roles": ["M"], "row": "F", "tempo": 1, "x": 0.92}, {"code": "Red", "confirmed": false, "desc": "Fast set to the right antenna.", "h": 2, "oneFoot": false, "roles": ["OPP", "M", "OH"], "row": "F", "tempo": 2, "x": 0.94}, {"code": "5", "confirmed": true, "desc": "High set to the right antenna.", "h": 5, "oneFoot": false, "roles": ["OPP", "OH"], "row": "F", "tempo": 3, "x": 0.95}, {"code": "A", "confirmed": true, "desc": "Back-row attack from the left side (zone 5).", "h": 3, "oneFoot": false, "roles": ["OH"], "row": "B", "tempo": 2, "x": 0.12}, {"code": "30", "confirmed": true, "desc": "Back-row set into the seam between their middle blocker and their right-side blocker.", "h": 3, "oneFoot": false, "roles": ["OH", "OPP"], "row": "B", "tempo": 2, "x": 0.35, "seam": "L"}, {"code": "Pipe", "confirmed": true, "desc": "Back-row attack through the middle. Keeps their middle blocker home.", "h": 3, "oneFoot": false, "roles": ["OH", "OPP"], "row": "B", "tempo": 2, "x": 0.5}, {"code": "Bic", "confirmed": false, "desc": "Back-row quick through the middle. Lower and faster than a Pipe; pairs with a 1 or 3.", "h": 2, "oneFoot": false, "roles": ["OH"], "row": "B", "tempo": 1, "x": 0.5}, {"code": "40", "confirmed": true, "desc": "Back-row set into the seam between their middle blocker and their outside-hitter blocker.", "h": 3, "oneFoot": false, "roles": ["OH", "OPP"], "row": "B", "tempo": 2, "x": 0.65, "seam": "R"}, {"code": "D", "confirmed": false, "desc": "Back-row attack from the right side (zone 1).", "h": 3, "oneFoot": false, "roles": ["OPP", "OH"], "row": "B", "tempo": 2, "x": 0.86}, {"code": "4", "confirmed": true, "desc": "High ball to the left pin (the standard outside set). Easiest set off a bad pass; gives the hitter time but lets the block set up.", "h": 5, "oneFoot": false, "roles": ["OH", "OPP"], "row": "F", "tempo": 3, "x": 0.04}];
-const ROLES = ['S', 'OH', 'M', 'OPP', 'L', 'DS'];
-const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI'];
+export const ROLES = ['S', 'OH', 'M', 'OPP', 'L', 'DS'];
+export const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI'];
 const SYS = {
   '5-1': { label: '5-1', d: 'One setter sets all six rotations.' },
   '5-2': { label: '5-2', d: 'Back-row setter swaps out for a front-row setter.' },
   '6-2': { label: '6-2', d: 'Two setters opposite; back-row one sets. Front-row one hits or subs out for a hitter.' },
   '4-2': { label: '4-2', d: 'Two setters opposite; front-row one sets.' }
 };
-const S = { team: null, lineups: [], cur: null, view: 'board', bd: { r: 1 }, ed: null, sug: null, dlg: null,
-  confirmDel: false, fixLog: null, live: null };
 let dragging = null;
 
 const $ = s => document.querySelector(s);
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const clone = o => JSON.parse(JSON.stringify(o));
-const P = id => (S.team && (S.team.players.find(p => p.id === id) || (S.team.roster || []).find(p => p.id === id))) || { id, first: id, last: '', roles: [] };
-const pool = () => (S.team && (S.team.roster || S.team.players)) || [];
-const tokP = t => (S.team && S.team.sixMap && S.team.sixMap[t]) || t;
+export const P = id => (S.team && (S.team.players.find(p => p.id === id) || (S.team.roster || []).find(p => p.id === id))) || { id, first: id, last: '', roles: [] };
+export const pool = () => (S.team && (S.team.roster || S.team.players)) || [];
+export const tokP = t => (S.team && S.team.sixMap && S.team.sixMap[t]) || t;
 // what goes on a player's token: her jersey number, or her initials if she has no number
-const jer = id => { const p = P(id); if (p && p.jersey) return String(p.jersey).replace(/^#/, '').trim(); const R = S.team && S.team.roster; return R && R.includes(p) ? (((p.first || '')[0] || '') + ((p.last || '')[0] || '')).toUpperCase() : ''; };
-const nm = id => { const p = P(id), R = S.team && S.team.roster; if (R && R.includes(p) && p.last && R.some(q => q !== p && q.first === p.first)) return p.first + ' ' + p.last[0] + '.'; return p.first || id; };
+export const jer = id => { const p = P(id); if (p && p.jersey) return String(p.jersey).replace(/^#/, '').trim(); const R = S.team && S.team.roster; return R && R.includes(p) ? (((p.first || '')[0] || '') + ((p.last || '')[0] || '')).toUpperCase() : ''; };
+export const nm = id => { const p = P(id), R = S.team && S.team.roster; if (R && R.includes(p) && p.last && R.some(q => q !== p && q.first === p.first)) return p.first + ' ' + p.last[0] + '.'; return p.first || id; };
 
 /* positional labels shown in the circles: S1, OH1, OH2, MB1, MB2, RS1, L1, DS1 (numbered in roster order, so a second setter is S2) */
 const POS_LABEL = { S: 'S', L: 'L', DS: 'DS', M: 'MB', OPP: 'OP', OH: 'OH' };
-function lbl(id) { return (S.lblOv && S.lblOv[id]) || lblBase(id); }
-function lblBase(id) {
+export function lbl(id) { return (S.lblOv && S.lblOv[id]) || lblBase(id); }
+export function lblBase(id) {
   const ps = (S.team && S.team.players) || [], n = {}, tot = {}, out = {};
   ps.forEach(p => { const pre = POS_LABEL[(p.roles || [])[0]] || 'P'; tot[pre] = (tot[pre] || 0) + 1; });
   ps.forEach(p => { const pre = POS_LABEL[(p.roles || [])[0]] || 'P'; n[pre] = (n[pre] || 0) + 1; out[p.id] = tot[pre] > 1 ? pre + n[pre] : pre; });
@@ -44,7 +41,7 @@ const tokTxt = id => (S.liveTok && jer(id)) || lbl(id);
 const lblStyle = id => tokTxt(id).length > 2 ? ' style="font-size:11px"' : '';
 
 /* position color: middle, outside, opposite (setter and libero keep their own colors) */
-function roleOf(L, id) {
+export function roleOf(L, id) {
   const ro = P(id).roles || [], lu = L || curL();
   if (ro.includes('M') && !ro.includes('OH') && !ro.includes('OPP')) return 'mid';
   if (ro.includes('S') && !ro.includes('OH') && !ro.includes('M')) return 'opp';
@@ -56,23 +53,21 @@ function roleOf(L, id) {
   if (ro.includes('M')) return 'mid';
   return k === 3 ? 'opp' : (k === 2 || k === 5) ? 'mid' : (k === 1 || k === 4) ? 'out' : '';
 }
-const roleCls = (L, id) => { const r = S.roleOv && id in S.roleOv ? S.roleOv[id] : roleOf(L, id); return r ? 'role-' + r : ''; };
+export const roleCls = (L, id) => { const r = S.roleOv && id in S.roleOv ? S.roleOv[id] : roleOf(L, id); return r ? 'role-' + r : ''; };
 
-const full = id => `${P(id).first || id} ${P(id).last || ''}`.trim();
+export const full = id => `${P(id).first || id} ${P(id).last || ''}`.trim();
 const G = code => S.team.glossary.find(g => g.code === code);
-const curL = () => S.lineups.find(l => l.id === S.cur);
-const isF = ENG.isFront;
+export const curL = () => S.lineups.find(l => l.id === S.cur);
+export const isF = ENG.isFront;
 async function copyText(text, msg) {      // clipboard API, else select the backup box and use the old copy command
   let ok = false;
   try { await navigator.clipboard.writeText(text); ok = true; }
   catch (e) { const el = document.getElementById('bkText'); if (el) { el.select(); try { ok = document.execCommand('copy'); } catch (e2) {} } }
   toast(ok ? msg : 'Couldn’t copy. Select the text and copy it yourself.');
 }
-const toast = msg => { document.querySelectorAll('.toast').forEach(x => x.remove()); const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 2600); };
-const titleOf = L => `${L.system} – ${L.name}`;
-const shortName = () => { const n = (S.team && S.team.name) || 'Us'; const w = n.replace(/^\d+(\/\d+)?\s*/, ''); return (w || n).slice(0, 14); };
+export const titleOf = L => `${L.system} – ${L.name}`;
+export const shortName = () => { const n = (S.team && S.team.name) || 'Us'; const w = n.replace(/^\d+(\/\d+)?\s*/, ''); return (w || n).slice(0, 14); };
 
-const DB = { v: 1, teams: {}, lineups: {}, cur: null };   // const: storage.js holds this same object, so never reassign it
 function deleteLineup(L) {
   S.lineups = S.lineups.filter(x => x.id !== L.id);
   S.cur = S.lineups[0] ? S.lineups[0].id : null;
@@ -81,7 +76,7 @@ function deleteLineup(L) {
 
 /* ---------- derived ---------- */
 function rotOf(L, r) { L.rotations[r - 1] = L.rotations[r - 1] || { r, spots: {}, calls: {}, libero: null, note: '' }; return L.rotations[r - 1]; }
-function ensureSpots(L, r) {
+export function ensureSpots(L, r) {
   const rot = rotOf(L, r), c = ENG.court(L, r);
   Object.entries(c.zones).forEach(([z, id]) => {
     if (rot.spots[id]) return;
@@ -92,7 +87,7 @@ function ensureSpots(L, r) {
   return rot;
 }
 function issuesFor(L, r) { const rot = ensureSpots(L, r); return ENG.callCheck(L, r, S.team, rot); }
-function statusOf(iss) {
+export function statusOf(iss) {
   const e = iss.filter(i => i.level === 'error').length, w = iss.filter(i => i.level === 'warn').length;
   return e ? { cls: 'err', t: `${e} to fix` } : w ? { cls: 'warn', t: `${w} to check` } : { cls: 'ok', t: 'Legal' };
 }
@@ -130,10 +125,10 @@ function lineGeo(from, ln) {
 /* ---------- Board undo: per lineup + rotation, in memory for this session ---------- */
 const BD_HIST_MAX = 100;
 S.bdHist = {};
-const bdHist = (lid, r) => S.bdHist[lid + ':' + r] || (S.bdHist[lid + ':' + r] = []);
+export const bdHist = (lid, r) => S.bdHist[lid + ':' + r] || (S.bdHist[lid + ':' + r] = []);
 const rotSnap = rot => ({ spots: clone(rot.spots || {}), lines: rot.lines ? clone(rot.lines) : null });
 function bdPush(L, r, snap) { const h = bdHist(L.id, r); h.push(snap || rotSnap(rotOf(L, r))); if (h.length > BD_HIST_MAX) h.shift(); }
-const undoBtn = n => `<button class="btn ghost" data-act="bd-undo" ${n ? '' : 'disabled'} title="Undo (Ctrl/Cmd+Z)">↶ Undo</button>`;
+export const undoBtn = n => `<button class="btn ghost" data-act="bd-undo" ${n ? '' : 'disabled'} title="Undo (Ctrl/Cmd+Z)">↶ Undo</button>`;
 function bdUndo() {
   const L = curL(); if (!L || S.view !== 'board' || !S.bd || S.bd.base) return;
   const prev = boardSnap();
@@ -157,7 +152,7 @@ function toggleLine(L, r, id) {
 let svgN = 0;
 const X0 = 24, Y0 = 22, CW = 252, CH = 180;
 const X = x => X0 + x * CW, Y = y => Y0 + y * CH;
-function courtSVG(L, r, opt = {}) {
+export function courtSVG(L, r, opt = {}) {
   const id = 'c' + (++svgN);
   const rot = ensureSpots(L, r), c = ENG.court(L, r);
   const iss = opt.issues || ENG.callCheck(L, r, S.team, rot);
@@ -219,7 +214,7 @@ function courtSVG(L, r, opt = {}) {
 /* ---------- combo analysis (cached) ---------- */
 const comboCache = new Map();
 let teamKey = '';
-function analysis(L, r) {
+export function analysis(L, r) {
   const rot = ensureSpots(L, r), c = ENG.court(L, r);
   const key = [L.id, r, teamKey, JSON.stringify([rot.spots, rot.calls, rot.libero, rot.passers, L.order, L.swaps, L.subs, L.setters, L.system])].join('|');
   if (comboCache.has(key)) return comboCache.get(key);
@@ -234,10 +229,10 @@ function analysis(L, r) {
   comboCache.set(key, out);
   return out;
 }
-const TEMPO = { 1: 'Quick', 2: 'Fast', 3: 'High' };
-const tempoColor = t => t === 1 ? 'var(--set)' : t === 2 ? 'var(--front)' : 'var(--ink-3)';
+export const TEMPO = { 1: 'Quick', 2: 'Fast', 3: 'High' };
+export const tempoColor = t => t === 1 ? 'var(--set)' : t === 2 ? 'var(--front)' : 'var(--ink-3)';
 const blockCls = lbl => lbl === 'Open look' ? 'ok' : lbl === '1-on-1' ? 'warn' : 'err';
-const hOf = g => g.h || ({ 1: 1, 2: 2, 3: 4 })[g.tempo] || 2;
+export const hOf = g => g.h || ({ 1: 1, 2: 2, 3: 4 })[g.tempo] || 2;
 
 // top-down picture of one combo: their block, the ball's path, our hitters' routes
 function comboSVG(L, r, calls, ev) {
@@ -299,13 +294,13 @@ function comboSVG(L, r, calls, ev) {
   s += '</svg>';
   return s;
 }
-function comboLegend() {
+export function comboLegend() {
   return `<div class="legend" style="justify-content:flex-start"><span><svg viewBox="0 0 26 8"><line x1="1" y1="4" x2="25" y2="4" stroke="var(--set)" stroke-width="2.4"/></svg>Quick</span><span><svg viewBox="0 0 26 8"><line x1="1" y1="4" x2="25" y2="4" stroke="var(--front)" stroke-width="2.4"/></svg>Fast</span><span><svg viewBox="0 0 26 8"><line x1="1" y1="4" x2="25" y2="4" stroke="var(--ink-3)" stroke-width="2.4"/></svg>High</span><span><svg viewBox="0 0 26 8"><line x1="1" y1="4" x2="25" y2="4" stroke="var(--ink-3)" stroke-width="2.4" stroke-dasharray="6 4"/></svg>Back row</span>
   <span><svg viewBox="0 0 12 12" style="width:12px;height:12px"><circle cx="6" cy="6" r="4.5" fill="none" stroke="var(--ok)" stroke-width="2.5"/></svg>Open look</span><span><svg viewBox="0 0 12 12" style="width:12px;height:12px"><circle cx="6" cy="6" r="4.5" fill="none" stroke="var(--warn)" stroke-width="2.5"/></svg>1-on-1</span><span><svg viewBox="0 0 12 12" style="width:12px;height:12px"><circle cx="6" cy="6" r="4.5" fill="none" stroke="var(--err)" stroke-width="2.5"/></svg>Double block</span></div>`;
 }
 /* ---------- animated combo: start spots, routes and tempo ---------- */
 const T_PASS = 0.35, T_SET = 1.1;
-const SXT = () => ENG.setterX(S.team);
+export const SXT = () => ENG.setterX(S.team);
 const AX = x => 22 + x * 276, AY = y => 76 + y * 200;     // court → svg
 const mkAnim = k => ({ k, model: null, t: 0, playing: true, speed: 1, feature: 0, cycle: true, raf: null, last: 0 });
 const anims = { top: mkAnim('top'), opt: mkAnim('opt') };
@@ -628,7 +623,7 @@ function callList(L, r, calls, iss) {
 
 
 /* rotation cards: the front row under the court, one column per zone (4, 3, 2), lined up with the court above */
-function frontRowList(L, r, calls, iss) {
+export function frontRowList(L, r, calls, iss) {
   const c = ENG.court(L, r);
   const badIds = new Set(iss.filter(i => ['backrow', 'notOnCourt', 'libero'].includes(i.kind)).flatMap(i => i.ids));
   const cell = z => {
@@ -1084,7 +1079,7 @@ function fixRotations(L, rs) {
   saveLineup(L, items.map(i => i.r)); render();
   toast(items.length === 1 ? `Fixed rotation ${items[0].r}` : `Fixed ${items.length} rotations`);
 }
-function ghostsFor(L, r) { const F = S.fixLog; if (!F || F.lu !== L.id) return null; const it = F.items.find(i => i.r === r); return it ? it.moves : null; }
+export function ghostsFor(L, r) { const F = S.fixLog; if (!F || F.lu !== L.id) return null; const it = F.items.find(i => i.r === r); return it ? it.moves : null; }
 function animateFix() {
   const F = S.fixLog; if (!F || !F.fresh) return; F.fresh = false;
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -1094,7 +1089,7 @@ function animateFix() {
     });
   }));
 }
-function fixPanel(L, onlyR) {
+export function fixPanel(L, onlyR) {
   const F = S.fixLog; if (!F || F.lu !== L.id) return '';
   const items = onlyR ? F.items.filter(i => i.r === onlyR) : F.items;
   if (!items.length) return '';
@@ -1109,7 +1104,7 @@ function fixPanel(L, onlyR) {
 function privacyFooter() {
   return '<footer class="privacy-note">Privacy: Team, player, lineup, and live set data are saved in this browser on this device. Courtside has no account or server for your data. Download a backup to keep or move it.</footer>';
 }
-function render() {
+export function render() {
   const app = $('#app');
   if (S.home || !S.team) { app.innerHTML = homeView() + privacyFooter(); $('#overlay').innerHTML = teamDlgView() + backupView(); document.body.style.overflow = S.tdlg || S.bk ? 'hidden' : ''; return; }
   if (S.cur && !curL()) S.cur = null;
@@ -1170,7 +1165,7 @@ document.addEventListener('pointerup', () => {
   d.g.classList.remove('dragging');
   if (d.moved) render();     // show Undo / Reset
 });
-function boardSnap() {   // where every token is right now, before the board re-renders
+export function boardSnap() {   // where every token is right now, before the board re-renders
   const out = {}; document.querySelectorAll('.bd-court svg .tok[data-id]').forEach(g => { out[g.dataset.id] = g.style.transform || srT(g); }); return out;
 }
 function boardAnim() {
@@ -1481,7 +1476,7 @@ document.addEventListener('pointerup', () => {
 
 
 /* ---------- teams, roster import, backups ---------- */
-const PASTE_EXAMPLE = '12, Jane Smith, S\n7, Maya Lopez, M, lefty\nAva Chen, L\n3 Riley Park OH/OPP back row passer';
+export const PASTE_EXAMPLE = '12, Jane Smith, S\n7, Maya Lopez, M, lefty\nAva Chen, L\n3 Riley Park OH/OPP back row passer';
 const POS = { S: 'S', SETTER: 'S', OH: 'OH', OUTSIDE: 'OH', LS: 'OH', M: 'M', MB: 'M', MH: 'M', MIDDLE: 'M', OPP: 'OPP', RS: 'OPP', RH: 'OPP', OPPOSITE: 'OPP', RIGHTSIDE: 'OPP', L: 'L', LIB: 'L', LIBERO: 'L', DS: 'DS' };
 const HAND_L = ['LEFTY', 'LEFT', 'LEFTHANDED', 'LEFT-HANDED', 'LH', '(L)'];
 const HAND_R = ['RIGHTY', 'RIGHT', 'RIGHTHANDED', 'RIGHT-HANDED', '(R)'];
@@ -1822,19 +1817,4 @@ function boot() {
   render();
 }
 
-let loadStore, writeStore, persist, saveLineup, saveTeam, saveBadge;
-let withLibMode, boardView, legend;
-let rotView, serveView;
-let liveLoad, liveSave, liveNew, livePoint, liveSetRot, liveSubAnswer, liveManualSub, liveView;
-let rosterView;
-let UNREL_V2, applyTarget, relInit, subInit, setTarget, sxLabel, callsView;
-const moduleContext = { DB, ENG, P, PASTE_EXAMPLE, ROLES, ROMAN, RT, S, SXT, TEMPO, analysis, bdHist, boardSnap, clone, comboLegend, courtSVG, curL, ensureSpots, esc, fixPanel, frontRowList, full, ghostsFor, hOf, isF, jer, lbl, lblBase, legend: (...args) => legend(...args), nm, pool, render, roleCls, roleOf, saveLineup: (...args) => saveLineup(...args), saveTeam: (...args) => saveTeam(...args), shortName, statusOf, tempoColor, titleOf, toast, tokP, undoBtn };
-({ loadStore, writeStore, persist, saveLineup, saveTeam, saveBadge } = createStorage(moduleContext));
-({ withLibMode, boardView, legend } = createBoard(moduleContext));
-({ rotView, serveView } = createRotations(moduleContext));
-({ liveLoad, liveSave, liveNew, livePoint, liveSetRot, liveSubAnswer, liveManualSub, liveView } = createLiveSet(moduleContext));
-({ rosterView } = createRoster(moduleContext));
-({ UNREL_V2, applyTarget, relInit, subInit, setTarget, sxLabel, callsView } = createSetLibrary(moduleContext));
 boot();
-
-})();
