@@ -1,0 +1,121 @@
+// Full workflows a coach relies on. The React rebuild must pass the same checks.
+import { expect, test } from '@playwright/test';
+
+test.beforeEach(async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  page.errors = errors;
+  await page.goto('.');
+  await page.locator('.tcard [data-team]:not([data-act])').first().click();
+});
+
+test.afterEach(async ({ page }) => {
+  expect(page.errors).toEqual([]);
+});
+
+const spots = page => page.locator('.bd-court .tok').evaluateAll(gs => gs.map(g => `${g.dataset.id}@${g.getAttribute('transform')}`).join(' ') + ` lines:${document.querySelectorAll('.bd-court [data-line]').length}`);
+
+async function drag(page, index, dx, dy) {
+  await expect(page.locator('.bd-court.moving')).toHaveCount(0);      // wait for the slide animation
+  const tok = page.locator('.bd-court .tok').nth(index);
+  await tok.scrollIntoViewIfNeeded();
+  const box = await tok.boundingBox();
+  const x = box.x + box.width / 2, y = box.y + box.height / 2;
+  await page.mouse.move(x, y); await page.mouse.down();
+  await page.mouse.move(x + dx, y + dy, { steps: 8 }); await page.mouse.up();
+}
+
+test('board edits save, and Undo steps back through each one to the original', async ({ page }) => {
+  await page.getByRole('tab', { name: 'Board' }).click();
+  const undo = page.locator('[data-act="bd-undo"]');
+  await expect(undo).toBeDisabled();
+  const s0 = await spots(page);
+
+  await drag(page, 0, 60, 30);
+  await expect.poll(() => spots(page)).not.toBe(s0);
+  const s1 = await spots(page);
+  await drag(page, 1, -50, 20);
+  await expect.poll(() => spots(page)).not.toBe(s1);
+  const s2 = await spots(page);
+  await page.locator('.bd-court .tok').nth(2).click();              // tap: toggles an attack line
+  await expect.poll(() => spots(page)).not.toBe(s2);
+  const s3 = await spots(page);
+  await page.locator('[data-act="bd-sr-reset"]').click();
+  await page.locator('[data-act="bd-sr-reset-yes"]').click();
+  await expect.poll(() => spots(page)).not.toBe(s3);
+
+  // edits are saved: they survive a reload (undo history does not, by design)
+  const s4 = await spots(page);
+  await page.reload();
+  await expect.poll(() => spots(page)).toBe(s4);
+  await expect(undo).toBeDisabled();
+
+  // make the same edits again, then undo each one
+  await drag(page, 0, 40, 40);
+  const t1 = await spots(page);
+  await drag(page, 1, -40, 10);
+  await expect.poll(() => spots(page)).not.toBe(t1);
+  await undo.click();
+  await expect.poll(() => spots(page)).toBe(t1);
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect.poll(() => spots(page)).toBe(s4);
+  await expect(undo).toBeDisabled();
+  await page.reload();
+  await expect.poll(() => spots(page)).toBe(s4);
+});
+
+test('a full live set: setup, scoring, side-out rotation, sub, undo, reload, next set', async ({ page }) => {
+  await page.getByRole('tab', { name: 'Live set' }).click();
+  const slots = () => page.locator('.pzcourt .dchip').evaluateAll(cs => cs.map(c => c.dataset.drag).join(','));
+
+  // setup: swap a bench player into a spot, starting rotation 2, opponent name
+  const benchId = await page.locator('.bench .dchip').first().getAttribute('data-drag');
+  await page.locator(`.bench .dchip[data-drag="${benchId}"]`).click();
+  await page.locator('.pzcourt [data-drop="slot"]').first().click();
+  await page.selectOption('#liveR', '2');
+  await page.fill('#liveThem', 'Rivals');
+  const start = await slots();
+  expect(start).toContain(benchId);
+
+  await page.getByRole('button', { name: 'We receive' }).click();
+  const us = page.getByRole('button', { name: 'Point for us' });
+  const them = page.getByRole('button', { name: 'Point for them' });
+  const rot = page.getByRole('button', { name: 'Change rotation' });
+  const notNow = async () => { if (await page.locator('[data-act="sub-no"]').count()) await page.locator('[data-act="sub-no"]').click(); };
+
+  await expect(rot).toHaveText('2');
+  await them.click(); await notNow();
+  await expect(them).toHaveText('1');
+  await expect(rot).toHaveText('2');                                  // they keep serving: no rotation
+  await us.click(); await notNow();
+  await expect(us).toHaveText('1');
+  await expect(rot).toHaveText('3');                                  // side-out: we rotate
+  await us.click(); await notNow();
+  await expect(us).toHaveText('2');
+  await expect(rot).toHaveText('3');                                  // we keep serving
+
+  // substitution from the bench, then undo it
+  await page.locator('[data-act="live-sub"]').first().click();
+  await page.locator('[data-act="live-sub-pick"]').first().click();
+  await expect(page.locator('.pill.mono')).toContainText('Subs 1 /');
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(page.locator('.pill.mono')).toContainText('Subs 0 /');
+  await expect(us).toHaveText('2');
+
+  // the set survives a reload
+  await page.reload();
+  await expect(us).toHaveText('2');
+  await expect(them).toHaveText('1');
+  await expect(rot).toHaveText('3');
+  await expect(page.locator('.log li').first()).toBeVisible();
+
+  // next set starts from the same setup
+  page.once('dialog', d => d.accept());
+  await page.locator('[data-act="live-reset"]').click();
+  await expect(page.locator('#liveR')).toHaveValue('2');
+  await expect(page.locator('#liveThem')).toHaveValue('Rivals');
+  expect(await slots()).toBe(start);
+  await page.reload();
+  await page.getByRole('tab', { name: 'Live set' }).click();
+  expect(await slots()).toBe(start);
+});
