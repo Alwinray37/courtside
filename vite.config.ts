@@ -5,6 +5,8 @@ import react from '@vitejs/plugin-react';
 // GitHub Pages serves the site at https://<username>.github.io/courtside/
 export default defineConfig({
   base: '/courtside/',
+  // next.html is the React app, built alongside the legacy app until cutover
+  build: { rollupOptions: { input: { main: 'index.html', next: 'next.html' } } },
   test: { environment: 'node', exclude: ['tests/e2e/**', 'node_modules/**'] },
   plugins: [
     react(),
