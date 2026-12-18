@@ -24,4 +24,4 @@ Requires Node 20+.
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | How the code is laid out, the data model and where data is stored |
 | [docs/DEVELOPING.md](docs/DEVELOPING.md) | Day-to-day workflow: making changes, testing, deploying, releasing updates |
 | [docs/DATA.md](docs/DATA.md) | Saving, loading, backing up and moving your team data |
-| [BACKLOG.md](BACKLOG.md) | What's done, what's next, and the full-stack plan |
+| [project-plan.md](project-plan.md) | The phases: what's done, what's next, and the plan for each |

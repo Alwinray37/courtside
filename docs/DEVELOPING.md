@@ -4,7 +4,7 @@
 
 1. `npm run dev` and open http://localhost:5173/courtside/
 2. Edit `src/`. The page hot-reloads.
-3. If you touched `engine.js`, add or update a test in `tests/engine.test.js` and run `npm test`.
+3. If you touched `src/engine.ts`, add or update a test in `tests/engine.test.js` and run `npm test`.
 4. Before pushing, run `npm test && npm run test:e2e`. The e2e run builds the app and tests the production build through `vite preview` on port 4173.
    - The first time, install the test browser with `npx playwright install chromium`.
    - To use your installed Google Chrome instead, run `PW_CHANNEL=chrome npm run test:e2e`.
@@ -31,8 +31,8 @@ To check this locally, run `npm run build && npm run preview`, open the app, cha
 ## Changing stored data (important)
 
 Data saved by older versions stays in people's browsers. If you rename or restructure a field on `Team` or `Lineup`:
-- Make the new code read the old shape and upgrade it. `openTeam()` in `app.js` is the place for this. It already adds the `4` set call to older teams and upgrades older sample teams (`sampleV`).
-- Never delete or rename the `courtside-v1` key. If you ever must, read the old key first, the way `loadStore()` falls back to `svbc-lineup-builder-v1`.
+- Make the new code read the old shape and upgrade it. `openTeam()` in `src/store.tsx` is the place for this. It already adds the `4` set call to older teams and upgrades older sample teams (`sampleV`).
+- Never delete or rename the `courtside-v1` key. If you ever must, read the old key first, the way `boot()` in `src/store.tsx` falls back to `svbc-lineup-builder-v1`.
 - Restoring a backup should keep working for old backup files (`app: 'courtside'` or `'sunshine-lineup-builder'`).
 
 ## Icons
