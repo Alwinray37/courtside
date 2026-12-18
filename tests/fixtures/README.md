@@ -46,4 +46,4 @@ These cases are checked by `tests/e2e/backups.spec.js` and `saved-data.spec.js`:
 }
 ```
 
-Players are embedded in their team, and lineups are grouped by team id. The React app stores players separately, so it must map them back to this shape on export (see BACKLOG.md, Phase 3).
+Players are embedded in their team, and lineups are grouped by team id. The Convex backend will store players separately, so it must map them back to this shape on export (see project-plan.md, Phase 3).
