@@ -132,6 +132,8 @@ Notes on the model:
 
 ### Phases
 
+> **Status (Dec 2026):** the conversion was done in place instead of in a separate `web/` app. The React + TypeScript app replaced the static app at the same URL and reads and writes the same `localStorage` keys and backup format, so current users keep their data with no import step. Done: Phase 0, Phase 1–2 (TypeScript toolchain, engine port with a parity test), and Phase 4 (all views rebuilt, same e2e tests pass). Phase 3's Dexie/import-only plan is replaced by keeping `localStorage`. Next: feature updates, then Convex (Phase 5), Convex Auth, and hosting on Vercel.
+
 Size: **S** ≈ an evening, **M** ≈ a few evenings, **L** ≈ a week or more.
 
 **Phase 0: Prep and feasibility (M)**

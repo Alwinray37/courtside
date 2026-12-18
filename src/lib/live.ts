@@ -3,7 +3,7 @@
    so whoever stands in a slot plays that position: spots, calls and lines follow the slot, not the player.
    Rule: once a player has played a slot this set she can only come back into that slot (override for injuries).
    Ported from the legacy live-set.js; these work on Immer drafts. */
-import type { Lineup, LiveSet, LiveSubDue, Rotation, Team } from '../../domain/types';
+import type { Lineup, LiveSet, LiveSubDue, Rotation, Team } from '../domain/types';
 import type { LiveSetup } from '../store';
 import { clone, helpers, isF } from './helpers';
 

@@ -1,7 +1,7 @@
 /* Animated combo: start spots, routes and tempo. The model is pure; drawFrame moves the SVG elements directly
    each animation frame (by id), as the legacy app did. Ported from the legacy app.js. */
-import { ENG, type Evaluation } from '../../engine';
-import type { Lineup, Pt, SetCall, Team } from '../../domain/types';
+import { ENG, type Evaluation } from '../engine';
+import type { Lineup, Pt, SetCall, Team } from '../domain/types';
 import { TEMPO, hOf } from './constants';
 import { helpers, isF, spotted, SXT } from './helpers';
 

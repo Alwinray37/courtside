@@ -1,7 +1,7 @@
 /* Operations that change a lineup: subs, libero plans, auto-fix, board lines, defense spots.
    They work on Immer drafts (plain mutation) and never touch the DOM. Ported from the legacy app.js and board.js. */
-import { ENG } from '../../engine';
-import type { AttackLine, Lineup, Pt, Rotation, Team } from '../../domain/types';
+import { ENG } from '../engine';
+import type { AttackLine, Lineup, Pt, Rotation, Team } from '../domain/types';
 import { SAMPLE_LINEUP } from './constants';
 import { clone, ensureSpots, helpers, isF, rotOf, rotView } from './helpers';
 

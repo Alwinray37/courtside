@@ -1,7 +1,7 @@
 /* New / edit lineup dialog: positions → serving order, setters, liberos, DS subs, and building the six rotations.
    Ported from the legacy app.js. The dialog state D is a plain object kept in the store (ui.dlg). */
-import { ENG } from '../../engine';
-import type { Lineup, Player, System, Team } from '../../domain/types';
+import { ENG } from '../engine';
+import type { Lineup, Player, System, Team } from '../domain/types';
 import type { LineupDlg } from '../store';
 import { ROMAN } from './constants';
 import { clone, helpers, rotOf } from './helpers';

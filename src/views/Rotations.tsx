@@ -1,7 +1,7 @@
 /* Rotations: all six at a glance with status. Serving order view. */
 import type React from 'react';
-import { ENG } from '../../engine';
-import type { Court as CourtT } from '../../engine';
+import { ENG } from '../engine';
+import type { Court as CourtT } from '../engine';
 import { curOf, teamOf, useStore } from '../store';
 import { ROMAN } from '../lib/constants';
 import { helpers, isF, spotted, statusOf, type H } from '../lib/helpers';

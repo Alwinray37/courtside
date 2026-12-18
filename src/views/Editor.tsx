@@ -1,7 +1,7 @@
 /* Rotation editor: who's where and their call, libero, serve receive, rule check, auto-fix, and the set-combo designer. */
 import type React from 'react';
-import { ENG } from '../../engine';
-import type { Lineup, Pt, Team } from '../../domain/types';
+import { ENG } from '../engine';
+import type { Lineup, Pt, Team } from '../domain/types';
 import { curOf, saveLineup, saveTeam, teamOf, toast, useStore, type D, type FixLog } from '../store';
 import { TEMPO, tempoColor } from '../lib/constants';
 import { clone, ensureSpots, helpers, isF, issuesFor, rotOf, spotted, SXT, titleOf } from '../lib/helpers';

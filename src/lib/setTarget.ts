@@ -1,6 +1,6 @@
 /* Setter target and set lanes that move with it (from the legacy set-library.js). */
-import { ENG } from '../../engine';
-import type { Lineup, Pt, Team } from '../../domain/types';
+import { ENG } from '../engine';
+import type { Lineup, Pt, Team } from '../domain/types';
 import { ensureSpots } from './helpers';
 
 /* front-row sets that key off the setter (quicks, the 2, Back 1, Back Gap, Slide) move with the setter target.

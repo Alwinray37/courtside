@@ -1,6 +1,6 @@
 import { createRoot } from 'react-dom/client';
-import '../base.css';
-import '../styles.css';
+import './base.css';
+import './styles.css';
 import { StoreProvider } from './store';
 import { App } from './App';
 

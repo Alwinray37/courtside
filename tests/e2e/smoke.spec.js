@@ -1,11 +1,9 @@
 import { expect, test } from '@playwright/test';
-// E2E_ENTRY=next.html runs the same tests against the React app
-const HOME = process.env.E2E_ENTRY || '.';
 test('smoke: every view and dialog renders without errors', async ({ page }) => {
   const errs = [];
   page.on('pageerror', e => errs.push(String(e)));
   page.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
-  await page.goto(HOME);
+  await page.goto('.');
   await page.locator('.tcard').first().click();
   for (const v of ['rot', 'roster', 'calls', 'live', 'board']) { await page.click(`[data-view="${v}"]`); await page.waitForTimeout(150); }
   await page.click('[data-view="rot"]');

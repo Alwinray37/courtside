@@ -1,8 +1,8 @@
 /* The court: zones, net, 10-ft line, routes or attack lines, and player tokens.
    Dragging moves tokens (and Board line handles) directly in the DOM for smoothness, then commits once on release. */
 import { useId, useLayoutEffect, useRef, type PointerEvent as RPE } from 'react';
-import { ENG, type Issue } from '../../engine';
-import type { AttackLine, Lineup, Pt, Rotation } from '../../domain/types';
+import { ENG, type Issue } from '../engine';
+import type { AttackLine, Lineup, Pt, Rotation } from '../domain/types';
 import { clone, isF, spotted, type H } from '../lib/helpers';
 import { derivedLines, linesOf } from '../lib/lineupOps';
 

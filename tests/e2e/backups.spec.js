@@ -2,8 +2,6 @@
 // These tests pin today's behavior against the fixtures in tests/fixtures (see its README).
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
-// E2E_ENTRY=next.html runs the same tests against the React app
-const HOME = process.env.E2E_ENTRY || '.';
 
 const fixture = rel => new URL(`../fixtures/${rel}`, import.meta.url);
 const readJSON = rel => JSON.parse(readFileSync(fixture(rel), 'utf8'));
@@ -44,7 +42,7 @@ test.beforeEach(async ({ page }) => {
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
   page.errors = errors;
-  await page.goto(HOME);
+  await page.goto('.');
   await expect(page.getByRole('heading', { name: 'Courtside' })).toBeVisible();
 });
 

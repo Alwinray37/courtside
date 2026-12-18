@@ -1,5 +1,5 @@
 /* Teams: roster parsing, new teams, the sample team, and backup files. */
-import type { Backup, DBState, Lineup, Player, Role, Team } from '../../domain/types';
+import type { Backup, DBState, Lineup, Player, Role, Team } from '../domain/types';
 import { GLOSSARY, POS_LABEL, ROSTER14, SAMPLE_IDS, SAMPLE_LINEUP, SAMPLE_LINEUP_62, SAMPLE_ROSTER, SEASON_DEFAULT, SIX_MAP } from './constants';
 import { clone } from './helpers';
 import { relInit, subInit } from './setTarget';

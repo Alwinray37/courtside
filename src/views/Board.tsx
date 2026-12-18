@@ -1,7 +1,7 @@
 /* Board: one rotation at a time. Serve receive (drag players, draw attack lines), Rotation base, Defense. */
 import { useEffect, useLayoutEffect, useRef } from 'react';
-import { ENG } from '../../engine';
-import type { Lineup, Pt } from '../../domain/types';
+import { ENG } from '../engine';
+import type { Lineup, Pt } from '../domain/types';
 import { curOf, saveLineup, teamOf, toast, useStore, type D } from '../store';
 import { clone, ensureSpots, helpers, rotOf, spotted } from '../lib/helpers';
 import { BASE_XY, defaultSpots, defenseSpots, libModeOf, toggleLine, withLibMode } from '../lib/lineupOps';

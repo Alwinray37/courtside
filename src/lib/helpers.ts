@@ -1,8 +1,8 @@
 /* Helpers that read a team: player lookup, names and token labels, position colors, rotation spots.
    They take the team explicitly (the legacy app read them from a global). */
-import { ENG } from '../../engine';
-import type { Issue } from '../../engine';
-import type { Lineup, Player, Pt, Rotation, Team } from '../../domain/types';
+import { ENG } from '../engine';
+import type { Issue } from '../engine';
+import type { Lineup, Player, Pt, Rotation, Team } from '../domain/types';
 import { POS_LABEL } from './constants';
 
 export const clone = <T>(o: T): T => JSON.parse(JSON.stringify(o));

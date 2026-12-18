@@ -2,8 +2,6 @@
 // must still open it. The fixtures are real saved data from the current app.
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
-// E2E_ENTRY=next.html runs the same tests against the React app
-const HOME = process.env.E2E_ENTRY || '.';
 
 const raw = rel => readFileSync(new URL(`../fixtures/local-storage/${rel}`, import.meta.url), 'utf8');
 const DB = raw('courtside-v1.json');
@@ -18,7 +16,7 @@ test('a returning user reopens their team mid-set, with nothing lost', async ({ 
   const errors = []; page.on('pageerror', e => errors.push(e.message));
   const saved = JSON.parse(DB), live = JSON.parse(LIVE);
   await seed(page, { 'courtside-v1': DB, 'courtside-live': LIVE });
-  await page.goto(HOME);
+  await page.goto('.');
 
   await expect(page.locator('.top .eyebrow')).toContainText(saved.teams[saved.cur].name);
   await expect(page.getByRole('tab', { name: 'Live set' })).toHaveAttribute('aria-selected', 'true');
@@ -40,6 +38,6 @@ test('a returning user reopens their team mid-set, with nothing lost', async ({ 
 test('data saved under the older storage key is read', async ({ page }) => {
   const saved = JSON.parse(DB);
   await seed(page, { 'svbc-lineup-builder-v1': DB });
-  await page.goto(HOME);
+  await page.goto('.');
   await expect(page.locator('.top .eyebrow')).toContainText(saved.teams[saved.cur].name);
 });

@@ -2,8 +2,8 @@
    The set is tracked by serving-order spot ("slot" 0-5). Each slot keeps its position, so whoever stands in it plays that position. */
 import type React from 'react';
 import { useEffect, useLayoutEffect, useRef } from 'react';
-import { ENG, RT } from '../../engine';
-import type { Lineup, LiveSet, Team } from '../../domain/types';
+import { ENG, RT } from '../engine';
+import type { Lineup, LiveSet, Team } from '../domain/types';
 import { curOf, liveSave, saveLineup, saveTeam, teamOf, toast, useStore, type D, type LiveSetup } from '../store';
 import { clone, helpers, spotted, titleOf } from '../lib/helpers';
 import { liveLineup, liveManualSub, liveNew, liveOverrides, livePoint, liveSetRot, liveSubAnswer, setupFor, slotInZone, syncLab, zoneOfSlot } from '../lib/live';

@@ -1,13 +1,11 @@
 // Full workflows a coach relies on. The React rebuild must pass the same checks.
 import { expect, test } from '@playwright/test';
-// E2E_ENTRY=next.html runs the same tests against the React app
-const HOME = process.env.E2E_ENTRY || '.';
 
 test.beforeEach(async ({ page }) => {
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
   page.errors = errors;
-  await page.goto(HOME);
+  await page.goto('.');
   await page.locator('.tcard [data-team]:not([data-act])').first().click();
 });
 

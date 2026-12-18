@@ -3,8 +3,8 @@
    Saved data uses the same localStorage keys and format as the legacy app, so users' data carries over unchanged. */
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, type ReactNode } from 'react';
 import { produce, type Draft } from 'immer';
-import { ENG } from '../engine';
-import type { DBState, Lineup, LiveSet, Pt, Rotation, Sub, System, Team } from '../domain/types';
+import { ENG } from './engine';
+import type { DBState, Lineup, LiveSet, Pt, Rotation, Sub, System, Team } from './domain/types';
 import { GLOSSARY } from './lib/constants';
 import { clone } from './lib/helpers';
 import { relInit, subInit, UNREL_V2, type Retarget } from './lib/setTarget';

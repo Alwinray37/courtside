@@ -1,7 +1,7 @@
 /* Animated set combo: their block, our hitters' routes, the ball. The SVG is rendered by React once per model;
    each frame moves its elements directly (see lib/anim.ts drawFrame). */
 import { useEffect, useReducer } from 'react';
-import { ENG } from '../../engine';
+import { ENG } from '../engine';
 import { tempoColor } from '../lib/constants';
 import { helpers, SXT } from '../lib/helpers';
 import { AX, AY, T_PASS, T_SET, featureHitter, startAnim, stopAnim, type Anim, type Model } from '../lib/anim';

@@ -1,6 +1,6 @@
 /* New lineup / Edit setup dialog: offense, positions or serving order, setters, liberos and plan, DS subs, passers. */
-import { ENG } from '../../engine';
-import type { Lineup, Player, System, Team } from '../../domain/types';
+import { ENG } from '../engine';
+import type { Lineup, Player, System, Team } from '../domain/types';
 import { curOf, saveLineup, teamOf, toast, useStore, type D, type LineupDlg } from '../store';
 import { ROMAN, SYS } from '../lib/constants';
 import { helpers } from '../lib/helpers';

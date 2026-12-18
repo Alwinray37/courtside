@@ -1,7 +1,7 @@
 /* Set library tab: setter target, every set seen from the front of the net, best fits, and the editable set definitions. */
 import type React from 'react';
-import { ENG } from '../../engine';
-import type { SetCall, Team } from '../../domain/types';
+import { ENG } from '../engine';
+import type { SetCall, Team } from '../domain/types';
 import { lineupsOf, persist, saveTeam, teamOf, toast, useStore, type D } from '../store';
 import { TEMPO, hOf, tempoColor } from '../lib/constants';
 import { helpers, SXT } from '../lib/helpers';

@@ -1,6 +1,6 @@
 /* Combo analysis for a rotation (cached: recommendTop is the slowest thing the app does). */
-import { ENG, type ComboOption, type Evaluation } from '../../engine';
-import type { Lineup, Team } from '../../domain/types';
+import { ENG, type ComboOption, type Evaluation } from '../engine';
+import type { Lineup, Team } from '../domain/types';
 import { spotted } from './helpers';
 
 export interface Analysis { opts: ComboOption[]; cur: Evaluation & { score: number }; calls: Record<string, string> }

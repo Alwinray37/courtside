@@ -1,9 +1,7 @@
 import { expect, test } from '@playwright/test';
-// E2E_ENTRY=next.html runs the same tests against the React app
-const HOME = process.env.E2E_ENTRY || '.';
 
 test('sample team opens, switches views, and keeps browser data', async ({ page }) => {
-  await page.goto(HOME);
+  await page.goto('.');
   await expect(page.getByRole('heading', { name: 'Courtside' })).toBeVisible();
   await expect(page.getByRole('button', { name: /Sample Team/ }).first()).toBeVisible();
   await expect(page.locator('footer.privacy-note')).toContainText('saved in this browser');
@@ -20,7 +18,7 @@ test('sample team opens, switches views, and keeps browser data', async ({ page 
 });
 
 test('backup can be downloaded from the home screen', async ({ page }) => {
-  await page.goto(HOME);
+  await page.goto('.');
   await page.locator('.home .more summary').click();
   await page.getByRole('button', { name: 'Backup & restore' }).click();
   await expect(page.getByRole('dialog', { name: 'Backup' })).toBeVisible();
@@ -33,7 +31,7 @@ test('backup can be downloaded from the home screen', async ({ page }) => {
 test('board, set library, and live scoring work after reload', async ({ page }) => {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
-  await page.goto(HOME);
+  await page.goto('.');
   await page.locator('.tcard [data-team]').first().click();
   await page.getByRole('button', { name: 'Next rotation' }).click();
   await expect(page.locator('.bd-head .num')).toHaveText('2');

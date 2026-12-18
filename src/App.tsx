@@ -4,7 +4,7 @@ import { registerSW } from 'virtual:pwa-register';
 import { curOf, goHome, lineupsOf, persist, saveLineup, teamOf, toast, useStore, type D, type View } from './store';
 import { clone, helpers, lineupStatus, titleOf } from './lib/helpers';
 import { openDlg } from './lib/lineupDialog';
-import type { Lineup, Team } from '../domain/types';
+import type { Lineup, Team } from './domain/types';
 import { HomeView, TeamDialog, BackupDialog, SaveBadge, openBackup, openTeamEdit } from './views/Home';
 import { BoardView, boardUndo } from './views/Board';
 import { RotationsView, ServeView } from './views/Rotations';

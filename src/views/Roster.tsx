@@ -5,7 +5,7 @@ import { PASTE_EXAMPLE, ROLES } from '../lib/constants';
 import { helpers } from '../lib/helpers';
 import { assignIds, parseRoster } from '../lib/teams';
 import { NInput } from '../components/NInput';
-import type { Player } from '../../domain/types';
+import type { Player } from '../domain/types';
 
 /** The (draft) list players are edited in: the real roster when the team has one, else its players. */
 const poolD = (d: D): Player[] => { const t = teamOf(d)!; return t.roster || t.players; };
