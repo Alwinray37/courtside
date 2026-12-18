@@ -1,6 +1,6 @@
 import { S } from './state.js';
 import { esc } from './util.js';
-import { ENG } from './engine.js';
+import { ENG } from './engine';
 import { legend } from './board.js';
 import { P, ROMAN, analysis, courtSVG, curL, ensureSpots, fixPanel, frontRowList, full, ghostsFor, isF, nm, statusOf } from './app.js';
 export function rotView() {

@@ -11,13 +11,24 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "icons": "pwa-assets-generator",
-    "fixtures": "node scripts/make-backup-fixtures.mjs"
+    "fixtures": "node scripts/make-backup-fixtures.mjs",
+    "typecheck": "tsc"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.0",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
     "@vite-pwa/assets-generator": "^2.0.0",
+    "@vitejs/plugin-react": "^4.7.0",
+    "typescript": "^5.9.3",
     "vite": "^6.3.5",
     "vite-plugin-pwa": "^2.0.0",
     "vitest": "^3.1.4"
+  },
+  "dependencies": {
+    "immer": "^11.2.15",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   }
 }

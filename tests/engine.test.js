@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { ENG } from '../src/engine.js';
+import { ENG } from '../src/engine';
 
 const lineup = { order: ['S1', 'OH1', 'MB1', 'OP', 'OH2', 'MB2'], setters: ['S1'], swaps: [], subs: [], liberos: [], rotations: [] };
 const name = id => id;

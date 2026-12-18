@@ -1,6 +1,6 @@
 import { S } from './state.js';
 import { clone, esc } from './util.js';
-import { ENG } from './engine.js';
+import { ENG } from './engine';
 import { saveTeam } from './storage.js';
 import { P, SXT, TEMPO, comboLegend, ensureSpots, hOf, lbl, tempoColor } from './app.js';
 function libraryView() {

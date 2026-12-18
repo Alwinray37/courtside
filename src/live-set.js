@@ -1,6 +1,6 @@
 import { S } from './state.js';
 import { clone, esc, toast } from './util.js';
-import { ENG, RT } from './engine.js';
+import { ENG, RT } from './engine';
 import { saveLineup, saveTeam } from './storage.js';
 import { P, courtSVG, curL, ensureSpots, frontRowList, full, isF, jer, lblBase, nm, pool, render, roleCls, roleOf, shortName, titleOf, tokP } from './app.js';
 /* ---------- live set ----------

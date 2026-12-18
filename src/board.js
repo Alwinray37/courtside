@@ -1,6 +1,6 @@
 import { S } from './state.js';
 import { clone, esc } from './util.js';
-import { ENG } from './engine.js';
+import { ENG } from './engine';
 import { P, bdHist, boardSnap, courtSVG, curL, ensureSpots, nm, render, undoBtn } from './app.js';
 
 // libero radio under the board: preview that libero setup (saved only with the Save button)

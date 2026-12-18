@@ -1,11 +1,13 @@
-import { defineConfig } from 'vite';
+import { defineConfig } from 'vitest/config';
 import { VitePWA } from 'vite-plugin-pwa';
+import react from '@vitejs/plugin-react';
 
 // GitHub Pages serves the site at https://<username>.github.io/courtside/
 export default defineConfig({
   base: '/courtside/',
   test: { environment: 'node', exclude: ['tests/e2e/**', 'node_modules/**'] },
   plugins: [
+    react(),
     VitePWA({
       // new versions install in the background; the app shows a "Reload" prompt (see src/pwa.js)
       registerType: 'prompt',
