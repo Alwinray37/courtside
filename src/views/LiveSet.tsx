@@ -212,6 +212,19 @@ function Live({ L, team, st0 }: { L: Lineup; team: Team; st0: LiveSet }) {
   const st: LiveSet = { ...st0, lab: st0.lab.slice() }; syncLab(L, st);
   const ov = liveOverrides(L, st, team), h = helpers(team, L, ov);
   const P = helpers(team).P;
+  const scoreRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    // Snap the score card to the top only when a scroll stops within SNAP px of it.
+    const SNAP = 72, GAP = 8; let t = 0, snapping = false;
+    const settle = () => {
+      const el = scoreRef.current; if (!el) return;
+      const d = el.getBoundingClientRect().top - GAP;
+      if (Math.abs(d) > 2 && Math.abs(d) <= SNAP) { snapping = true; window.scrollBy({ top: d, behavior: 'smooth' }); }
+    };
+    const onScroll = () => { if (snapping) { clearTimeout(t); t = window.setTimeout(() => { snapping = false; }, 150); return; } clearTimeout(t); t = window.setTimeout(settle, 140); };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => { window.removeEventListener('scroll', onScroll); clearTimeout(t); };
+  }, []);
   RT.liveEff = {}; st.slots.forEach((id, k) => { RT.liveEff![id] = P(st.lab[k]); }); if (st.lib) RT.liveEff[st.lib] = P((L.liberos || [])[0] || '');
   useLayoutEffect(() => { RT.liveEff = null; });
   const E = liveLineup(L, st), c = ENG.court(E, st.r), rot = spotted(E, st.r);
@@ -234,7 +247,7 @@ function Live({ L, team, st0 }: { L: Lineup; team: Team; st0: LiveSet }) {
       aria-label={`Zone ${z}: ${h.nm(id)}, ${h.lblBase(st.lab[k])}. Tap to sub`} onClick={() => up(d => { d.ui.liveSub = { k }; })}><i>{z}</i><b>{h.jer(id) || h.nm(id)}</b><span>{h.lblBase(st.lab[k])} · {h.nm(id)}</span></button>;
   };
   return <>
-    <div className="two"><div className="card">
+    <div className="two"><div className="card live-score" ref={scoreRef}>
       <div className="score"><div>{nameEl('us')}<button className="pts ptbtn us" data-act="pt-us" disabled={dis} aria-label="Point for us" onClick={() => point(true)}>{st.us}</button></div>
         <div><button className="num rotbtn" data-act="live-rot" disabled={dis} aria-label="Change rotation" onClick={() => up(d => { if (d.live) d.ui.liveRot = { r: d.live.r, serving: d.live.serving }; })}>{st.r}</button><div className="small" style={{ marginTop: 4 }}>rotation</div></div>
         <div>{nameEl('them')}<button className="pts ptbtn them" data-act="pt-them" disabled={dis} aria-label="Point for them" onClick={() => point(false)}>{st.them}</button></div></div>

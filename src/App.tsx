@@ -64,6 +64,7 @@ function Header() {
               const c = clone(L); c.id = 'l' + Date.now().toString(36); c.name = L.name + ' (copy)'; c.sort = Date.now(); c.source = `Copied from ${L.name}`;
               d.db.lineups[d.ui.teamId!].push(c); d.ui.cur = c.id; saveLineup(d, d.db.lineups[d.ui.teamId!].at(-1)!); toast(d, 'Duplicated');
             }); }}>Duplicate lineup</button>}
+            <button data-act="calls" onClick={e => { e.currentTarget.closest('details')?.removeAttribute('open'); up(d => { d.ui.view = 'calls'; }); }}>Set library</button>
             <button data-act="team-edit" onClick={e => { e.currentTarget.closest('details')?.removeAttribute('open'); up(d => openTeamEdit(d, team.id)); }}>Edit team name</button>
             <button data-act="backup" onClick={e => { e.currentTarget.closest('details')?.removeAttribute('open'); up(openBackup); }}>Backup &amp; restore</button>
             {L && <button className="danger" data-act="del" onClick={e => { e.currentTarget.closest('details')?.removeAttribute('open'); up(d => { d.ui.confirmDel = true; }); }}>Delete lineup</button>}
@@ -75,7 +76,7 @@ function Header() {
 function Tabs() {
   const { s, up } = useStore();
   const team = teamOf(s)!, lineups = lineupsOf(s);
-  const views: [View, string][] = [['board', 'Board'], ['rot', 'Rotations'], ['live', 'Live set'], ['roster', 'Roster'], ['calls', 'Set library']];
+  const views: [View, string][] = [['board', 'Board'], ['rot', 'Rotations'], ['live', 'Live set'], ['roster', 'Roster']];
   return (<>
     {lineups.length > 1 && <div className="lineups" role="tablist" aria-label="Lineups">{lineups.map(L => {
       const st = lineupStatus(L, team);

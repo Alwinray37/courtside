@@ -407,7 +407,7 @@ table.prev td,table.prev th{padding:6px 8px;font-size:14px}
 
 
 /* live set: score buttons, rename, base cells, setup */
-.ptbtn{display:block;margin:0 auto;border:0;background:none;color:var(--ink);cursor:pointer;border-radius:14px;padding:2px 14px;width:100%;font:inherit;font-family:var(--display);font-weight:800;font-size:clamp(64px,11vw,104px);line-height:1;font-variant-numeric:tabular-nums}
+.ptbtn{display:block;margin:0 auto;border:0;background:none;color:var(--ink);cursor:pointer;border-radius:14px;padding:10px 14px;width:100%;font:inherit;font-family:var(--display);font-weight:800;font-size:clamp(76px,13vw,120px);line-height:1;font-variant-numeric:tabular-nums}
 .ptbtn.us{background:var(--sun);color:var(--sun-ink)}
 .ptbtn.them{background:var(--rule-2);color:var(--ink)}
 .ptbtn:hover:not(:disabled){filter:brightness(.96)}

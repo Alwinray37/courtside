@@ -38,7 +38,8 @@ test('board, set library, and live scoring work after reload', async ({ page }) 
   await page.getByRole('button', { name: 'Defense' }).click();
   await expect(page.getByRole('button', { name: 'Defense' })).toHaveAttribute('aria-selected', 'true');
 
-  await page.getByRole('tab', { name: 'Set library' }).click();
+  await page.locator('details.more summary').click();
+  await page.getByRole('button', { name: 'Set library' }).click();
   await expect(page.getByRole('button', { name: 'Quicks' })).toBeVisible();
   await page.getByRole('button', { name: 'Quicks' }).click();
   await expect(page.getByRole('button', { name: 'Quicks' })).toHaveAttribute('aria-pressed', 'true');
