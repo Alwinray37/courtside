@@ -119,3 +119,38 @@ test('a full live set: setup, scoring, side-out rotation, sub, undo, reload, nex
   await page.getByRole('tab', { name: 'Live set' }).click();
   expect(await slots()).toBe(start);
 });
+
+test('switching 6-2 / 5-1 mid-set keeps the same set and only changes the formation', async ({ page }) => {
+  const tabs = page.locator('[data-lu]');
+  await expect(tabs).toHaveCount(2);
+  const [a, b] = [await tabs.nth(0).getAttribute('data-lu'), await tabs.nth(1).getAttribute('data-lu')];
+  await page.getByRole('tab', { name: 'Live set' }).click();
+  await page.getByRole('button', { name: 'We receive' }).click();
+  const us = page.getByRole('button', { name: 'Point for us' }), them = page.getByRole('button', { name: 'Point for them' });
+  const rot = page.getByRole('button', { name: 'Change rotation' });
+  const notNow = async () => { if (await page.locator('[data-act="sub-no"]').count()) await page.locator('[data-act="sub-no"]').click(); };
+  await us.click(); await notNow(); await them.click(); await notNow();
+  const r = await rot.textContent();
+  const base = () => page.locator('[data-act="live-sub"] b').allTextContents();
+  const players = await base();
+
+  const other = (await page.locator('[data-lu][aria-selected="true"]').getAttribute('data-lu')) === a ? b : a;
+  await page.locator(`[data-lu="${other}"]`).click();
+  await expect(us).toHaveText('1');                                   // same set: score, rotation and players stay
+  await expect(them).toHaveText('1');
+  await expect(rot).toHaveText(r);
+  expect(await base()).toEqual(players);
+  await expect(page.locator('.log li').first()).toContainText('Switched to');
+
+  await page.getByRole('button', { name: 'Undo' }).click();          // undo steps back a point, not the lineup
+  await expect(page.locator(`[data-lu="${other}"]`)).toHaveAttribute('aria-selected', 'true');
+  await expect(us).toBeVisible();
+});
+
+test('Board shows the rule-problem summary and opens the rotation editor', async ({ page }) => {
+  await expect(page.locator('[data-view="rot"]')).toHaveCount(0);
+  await page.getByRole('tab', { name: 'Board' }).click();
+  await page.locator('[data-act="bd-edit"]').click();
+  await expect(page.locator('[aria-label="Rotation 1 editor"]')).toBeVisible();
+  await page.click('[data-act="close"]');
+});

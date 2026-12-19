@@ -1,4 +1,5 @@
-/* Board: one rotation at a time. Serve receive (drag players, draw attack lines), Rotation base, Defense. */
+/* Board: one rotation at a time. Serve receive (drag players, draw attack lines), Rotation base, Defense.
+   Also the lineup's rule-problem summary (Fix all) and the way into the rotation editor. */
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { ENG } from '../engine';
 import type { Lineup, Pt } from '../domain/types';
@@ -6,6 +7,7 @@ import { curOf, saveLineup, teamOf, toast, useStore, type D } from '../store';
 import { clone, ensureSpots, helpers, rotOf, spotted } from '../lib/helpers';
 import { BASE_XY, defaultSpots, defenseSpots, libModeOf, toggleLine, withLibMode } from '../lib/lineupOps';
 import { Court, Legend, X, Y, reducedMotion, svgXY, type DragResult } from '../components/Court';
+import { FixPanel, fixAll, fixOne, ghostsFor, openEditor } from './Editor';
 
 const BD_HIST_MAX = 100;
 let animSeq = 0;
@@ -117,6 +119,10 @@ export function BoardView() {
   const lib = c.libero ? ` · ${h.nm(c.libero.id)} in for ${h.nm(c.libero.replaces)}` : '';
   const st = iss.some(i => i.level === 'error') ? 'err' : iss.length ? 'warn' : '';
   const histN = (s.ui.bdHist[L.id + ':' + r] || []).length;
+  // every rotation's rule problems (what the old Rotations tab summed up), so they can be fixed from here
+  const all = [1, 2, 3, 4, 5, 6].map(k => ({ k, iss: ENG.callCheck(L0, k, team, spotted(L0, k)) }));
+  const errs = all.reduce((n, x) => n + x.iss.filter(i => i.level === 'error').length, 0), warns = all.reduce((n, x) => n + x.iss.filter(i => i.level === 'warn').length, 0);
+  const fix = ghostsFor(s.ui.fixLog, L0.id, r);
 
   const go = (k: number) => up(d => {
     const b = d.ui.bd, same = b.r === k;
@@ -140,11 +146,18 @@ export function BoardView() {
 
   return (
     <div className="bd">
+      {(errs || warns) > 0 && <div className="summary"><button className="btn primary" data-act="autofix-all" onClick={() => up(fixAll)}>Fix all</button>
+        <span className={`pill ${errs ? 'err' : 'warn'}`}>{errs ? `${errs} rule problem${errs > 1 ? 's' : ''}` : ''}{errs && warns ? ' · ' : ''}{warns ? `${warns} to check` : ''}</span>
+        {all.filter(x => x.iss.some(i => i.level !== 'info')).map(({ k, iss: ki }) => { const e = ki.some(i => i.level === 'error');
+          return <button key={k} className={`pill ${e ? 'err' : 'warn'}`} data-act="bd-issue" data-r={k} onClick={() => go(k)}>R{k}: {(ki.find(i => i.level === 'error') || ki.find(i => i.level === 'warn'))!.msg.split('.')[0]}</button>; })}</div>}
+      <FixPanel />
       <div className="bd-head">
         <div className="rothead"><div className="num">{r}</div><div className="meta"><b>Rotation {r}{r === 1 ? ' · start' : ''}</b><span>{c.setter ? `${h.nm(c.setter)} sets from zone ${sz}` : 'No setter on court'}{lib}</span></div></div>
         <div className="bd-nav"><button className="btn" data-act="bd-go" aria-label="Previous rotation" onClick={() => go(r === 1 ? 6 : r - 1)}>‹</button>
           <div className="stepper" aria-label="Rotations">{[1, 2, 3, 4, 5, 6].map(k => <button key={k} data-act="bd-go" aria-current={k === r} onClick={() => go(k)}>{k}</button>)}</div>
           <button className="btn" data-act="bd-go" aria-label="Next rotation" onClick={() => go(r === 6 ? 1 : r + 1)}>›</button></div>
+        <div className="btnrow">{all[r - 1].iss.some(i => i.level !== 'info') && <button className="btn fixbtn" data-act="autofix" onClick={() => up(d => fixOne(d, r))}>Fix it</button>}
+          <button className="btn" data-act="bd-edit" data-open={r} onClick={() => up(d => openEditor(d, r))}>Edit rotation</button></div>
       </div>
       {st && !bd.def && <ul className="issues bd-iss">{iss.map((i, n) => <li key={n} className={i.level}><span className="ic">{i.level === 'error' ? '!' : '?'}</span><span>{i.msg}</span></li>)}</ul>}
       <div className="viewtog bd-mode" role="tablist" aria-label="Show">
@@ -152,7 +165,7 @@ export function BoardView() {
         <button data-act="bd-mode" aria-selected={!bd.base && !bd.def} onClick={() => setMode('sr')}>Serve receive</button>
         <button data-act="bd-mode" aria-selected={!!bd.def} onClick={() => setMode('def')}>Defense</button></div>
       <div ref={boxRef} className={`bigcourt bd-court${bd.base ? ' base' : ''}${bd.def ? ' def' : ''}`}>
-        <Court L={L} r={r} h={h} big drag={!bd.base && !bd.def && !preview} board issues={iss} onDrag={onDrag} />
+        <Court L={L} r={r} h={h} big drag={!bd.base && !bd.def && !preview} board issues={iss} onDrag={onDrag} {...(!bd.base && !bd.def && !preview ? { ghosts: fix, fixKey: s.ui.fixLog ? String(s.ui.fixLog.seq) : null } : {})} />
       </div>
       {bd.def
         ? <div className="btnrow" style={{ justifyContent: 'center', marginTop: 6 }}>{undoBtn((bd.defHist || []).length)}

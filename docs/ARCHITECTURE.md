@@ -10,7 +10,7 @@ src/main.tsx          Imports CSS and renders <StoreProvider><App/></StoreProvid
 src/store.tsx         The store: state shape, reducer, selectors, boot, saving to localStorage
 src/App.tsx           Header, tabs, toasts, the "New version available" bar, open dialogs, keyboard shortcuts
 src/views/            One file per screen: Home (team picker, team and backup dialogs), Board, Rotations
-                      (and serving order), LiveSet, Roster, SetLibrary, Editor (rotation editor), LineupDialog
+                      (serving order view), LiveSet, Roster, SetLibrary, Editor (rotation editor), LineupDialog
 src/components/       Court (the court SVG with dragging), AnimCourt (play animation), NInput
 src/lib/              Pure helpers the views share: constants and sample data, player/lineup helpers,
                       lineup building, live-set logic, setter target, backups, animation drawing
@@ -46,9 +46,8 @@ pwa-assets.config.js  Icon generator config (npm run icons)
 
 | Tab | `ui.view` | What it does |
 | --- | --- | --- |
-| Board | `board` | Per rotation: Serve receive (drag, legality shown live), Rotation base, and Defense (`defenseSpots`, temporary drag + Reset) |
-| Rotations | `rot` | All six rotations at a glance with status |
-| Live set | `live` | Run a match: score, rotate, subs, libero, log, undo |
+| Board | `board` | Per rotation: Serve receive (drag, legality shown live), Rotation base, and Defense (`defenseSpots`, temporary drag + Reset). Rule-problem summary with Fix all, and Edit rotation opens the rotation editor |
+| Live set | `live` | Run a match: score, rotate, subs, libero, log, undo. Picking another lineup mid-set (6-2 → 5-1) keeps the set and only changes the formation |
 | Roster | `roster` | Players, positions, jersey numbers |
 | Set library | `calls` | The team's set-call glossary |
 

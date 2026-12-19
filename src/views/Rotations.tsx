@@ -1,49 +1,10 @@
-/* Rotations: all six at a glance with status. Serving order view. */
+/* Serving order view. */
 import type React from 'react';
 import { ENG } from '../engine';
 import type { Court as CourtT } from '../engine';
 import { curOf, teamOf, useStore } from '../store';
 import { ROMAN } from '../lib/constants';
-import { helpers, isF, spotted, statusOf, type H } from '../lib/helpers';
-import { Court, FrontRowList, Legend } from '../components/Court';
-import { FixPanel, openEditor, fixAll, fixOne, ghostsFor } from './Editor';
-
-export function RotationsView() {
-  const { s, up } = useStore();
-  const L = curOf(s), team = teamOf(s)!;
-  if (!L) return <div className="empty"><b>No lineups yet</b>Add your first lineup with “New lineup”.</div>;
-  const h = helpers(team, L);
-  let errs = 0, warns = 0; const chips: React.JSX.Element[] = [];
-  const cards = [1, 2, 3, 4, 5, 6].map(r => {
-    const rot = spotted(L, r), c = ENG.court(L, r), iss = ENG.callCheck(L, r, team, rot), st = statusOf(iss);
-    const e = iss.filter(i => i.level === 'error').length, w = iss.filter(i => i.level === 'warn').length;
-    errs += e; warns += w;
-    if (e || w) chips.push(<button key={r} className={`pill ${e ? 'err' : 'warn'}`} data-open={r} onClick={() => up(d => openEditor(d, r))}>R{r}: {(iss.find(i => i.level === 'error') || iss.find(i => i.level === 'warn'))!.msg.split('.')[0]}</button>);
-    const sz = c.setter ? c.zoneOf[c.setter] : undefined;
-    const lib = c.libero ? ` · ${h.nm(c.libero.id)} in for ${h.nm(c.libero.replaces)}` : '';
-    const open = () => up(d => openEditor(d, r));
-    const fix = ghostsFor(s.ui.fixLog, L.id, r);
-    return (
-      <div key={r} className="rot" role="button" tabIndex={0} data-open={r} data-rot-card={r} aria-label={`Open rotation ${r}`}
-        onClick={ev => { if (!(ev.target as Element).closest('button')) open(); }}
-        onKeyDown={ev => { if ((ev.key === 'Enter' || ev.key === ' ') && ev.target === ev.currentTarget) { ev.preventDefault(); open(); } }}>
-        <div className="rothead"><div className="num">{r}</div><div className="meta"><b>{c.setter ? `${h.nm(c.setter)} sets · zone ${sz}` : 'No setter on court'}{r === 1 ? ' · start' : ''}</b><span>{isF(sz) ? 'Setter front row' : 'Setter back row'}{lib}</span></div>
-          {st.cls !== 'ok' && <span className={`pill ${st.cls}`}>{st.t}</span>}
-          {(e || w) > 0 && <button className="btn fixbtn" data-act="autofix" onClick={() => up(d => fixOne(d, r))}>Fix it</button>}</div>
-        <Court L={L} r={r} h={h} issues={iss} ghosts={fix} fixKey={s.ui.fixLog ? String(s.ui.fixLog.seq) : null} />
-        <FrontRowList L={L} r={r} calls={rot.calls} issues={iss} h={h} />
-        {rot.note && <div className="note">{rot.note}</div>}
-      </div>
-    );
-  });
-  return (<>
-    {(errs || warns) > 0 && <div className="summary"><button className="btn primary" data-act="autofix-all" onClick={() => up(fixAll)}>Fix all</button>
-      <span className={`pill ${errs ? 'err' : 'warn'}`}>{errs ? `${errs} rule problem${errs > 1 ? 's' : ''}` : ''}{errs && warns ? ' · ' : ''}{warns ? `${warns} to check` : ''}</span>{chips}</div>}
-    <FixPanel />
-    <div className="board">{cards}</div>
-    <div className="legend" style={{ marginTop: 22 }}><Legend /></div>
-  </>);
-}
+import { helpers, type H } from '../lib/helpers';
 
 const ordinal = (n: number) => n + (['th', 'st', 'nd', 'rd'][n % 10 > 3 || [11, 12, 13].includes(n % 100) ? 0 : n % 10] || 'th');
 function NameIn({ c, z, h }: { c: CourtT; z: number; h: H }) {

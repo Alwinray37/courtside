@@ -1,5 +1,6 @@
 /* Live set tab: starting six (drag or tap), then score, rotation, subs and the log.
-   The set is tracked by serving-order spot ("slot" 0-5). Each slot keeps its position, so whoever stands in it plays that position. */
+   The set is tracked by serving-order spot ("slot" 0-5). Each slot keeps its position, so whoever stands in it plays that position.
+   Picking another lineup mid-set (say 6-2 → 5-1) keeps the score, rotation, players and subs; only the formation and calls change. */
 import type React from 'react';
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { ENG, RT } from '../engine';
@@ -255,12 +256,12 @@ function Live({ L, team, st0 }: { L: Lineup; team: Team; st0: LiveSet }) {
       <div className="btnrow" style={{ marginTop: 10 }}>
         <button className="btn" data-act="undo" disabled={!st.hist.length} onClick={() => up(d => {
           const cur = d.live; if (!cur) return; const prev = cur.hist.pop(); if (!prev) return;
-          d.live = { ...prev, hist: cur.hist, plans: cur.plans } as LiveSet; liveSave(d);
+          d.live = { ...prev, hist: cur.hist, plans: cur.plans, lu: cur.lu } as LiveSet; liveSave(d);   // undo never switches the lineup back
         })}>Undo</button>
         <button className="btn ghost danger" data-act="live-reset" onClick={() => up(d => { d.ui.lastSet = d.live; d.live = null; d.ui.liveSetup = null; d.ui.liveSub = null; d.ui.liveRot = null; liveSave(d); })}>New set</button>
         <span style={{ marginLeft: 'auto' }} className="pill neutral mono">Subs {st.subs} / {lim}</span></div>
       <div className="sec"><div className="basebox"><h3>Base · R{st.r} <span className="small" style={{ textTransform: 'none', letterSpacing: 0, fontWeight: 500 }}>tap to sub</span></h3><div className="pznet">Net</div><div className="pzcourt">{[4, 3, 2, 5, 6, 1].map(baseCell)}</div></div></div></div>
-      <div className="card"><div className="eyebrow">{st.serving === 'us' ? `${h.nm(c.libero && c.libero.zone === 1 ? c.libero.replaces : c.zones[1])} serving · receive formation if we lose the rally` : `Serve receive · rotation ${st.r}`}</div>
+      <div className="card"><div className="eyebrow">{st.serving === 'us' ? `${h.nm(c.libero && c.libero.zone === 1 ? c.libero.replaces : c.zones[1])} serving · receive formation if we lose the rally` : `Serve receive · rotation ${st.r}`} · {L.system}</div>
         <div style={{ marginTop: 8 }}><Court L={E} r={st.r} h={h} issues={iss} /></div><FrontRowList L={E} r={st.r} calls={rot.calls} issues={iss} h={h} />
         {c.libero && <p className="small" style={{ margin: '8px 4px 0', textAlign: 'center' }}>{h.nm(c.libero.id)} is in for {h.nm(c.libero.replaces)}.</p>}</div></div>
     <div className="card livelog"><PlansBox plans={st.plans} ctx="live" team={team} /><div className="sec"><h3>Log</h3><ol className="log">{st.log.slice(0, 60).map((l, i) => <li key={st.log.length - i}>{l}</li>)}</ol></div></div>

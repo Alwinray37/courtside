@@ -55,15 +55,14 @@ for (const file of BACKUPS) {
     const src = readJSON(`backups/${file}`);
     expect(await restoreFile(page, `backups/${file}`)).toContain(`Restored ${Object.keys(src.teams).length} team`);
 
-    // every team and lineup renders on the Board and Rotations views
+    // every team and lineup renders on the Board, rotation by rotation
     for (const [id, team] of Object.entries(src.teams)) {
       await page.locator(`.tcard[data-team="${id}"] [data-team]:not([data-act])`).click();
       for (const L of src.lineups[id]) {
         if (src.lineups[id].length > 1) await page.locator(`[data-lu="${L.id}"]`).click();
         await page.getByRole('tab', { name: 'Board' }).click();
         await expect(page.locator('.bd-court .tok')).toHaveCount(6);
-        await page.getByRole('tab', { name: 'Rotations' }).click();
-        await expect(page.locator('[data-rot-card]')).toHaveCount(6);
+        for (const r of [2, 3, 4, 5, 6]) { await page.locator(`.bd-nav .stepper [data-act="bd-go"]:text-is("${r}")`).click(); await expect(page.locator('.bd-court .tok')).toHaveCount(6); }
       }
       await expect(page.locator('.top .eyebrow')).toContainText(team.name);
       await page.locator('[data-act="home"]').click();
