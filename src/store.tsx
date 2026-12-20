@@ -13,7 +13,7 @@ import { seedSample } from './lib/teams';
 export const STORE_KEY = 'courtside-v1', OLD_STORE_KEY = 'svbc-lineup-builder-v1';
 export const LIVE_KEY = 'courtside-live', OLD_LIVE_KEY = 'svbc-lineup-builder-live';
 
-export type View = 'board' | 'rot' | 'serve' | 'live' | 'roster' | 'calls';
+export type View = 'board' | 'serve' | 'live' | 'roster' | 'calls';
 
 export interface BoardUI {
   r: number;

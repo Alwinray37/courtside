@@ -8,8 +8,7 @@ test('sample team opens, switches views, and keeps browser data', async ({ page 
 
   await page.locator('.tcard [data-team]').first().click();
   await expect(page.getByRole('tab', { name: 'Board' })).toHaveAttribute('aria-selected', 'true');
-  await page.getByRole('tab', { name: 'Rotations' }).click();
-  await expect(page.getByRole('tab', { name: 'Rotations' })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('tab', { name: 'Rotations' })).toHaveCount(0);
   await page.getByRole('tab', { name: 'Roster' }).click();
   await expect(page.getByRole('tab', { name: 'Roster' })).toHaveAttribute('aria-selected', 'true');
   await page.reload();

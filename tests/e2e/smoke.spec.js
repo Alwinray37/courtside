@@ -5,9 +5,8 @@ test('smoke: every view and dialog renders without errors', async ({ page }) => 
   page.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
   await page.goto('.');
   await page.locator('.tcard').first().click();
-  for (const v of ['rot', 'roster', 'live', 'board']) { await page.click(`[data-view="${v}"]`); await page.waitForTimeout(150); }
-  await page.click('[data-view="rot"]');
-  await page.locator('[data-open]').first().click();
+  for (const v of ['roster', 'live', 'board']) { await page.click(`[data-view="${v}"]`); await page.waitForTimeout(150); }
+  await page.locator('[data-act="bd-edit"]').click();
   await expect(page.locator('[aria-label^="Rotation 1 editor"]')).toBeVisible();
   await page.click('[data-go="3"]');
   await page.locator('[data-opt="0"]').click();
@@ -26,6 +25,6 @@ test('smoke: every view and dialog renders without errors', async ({ page }) => 
   await page.locator('[data-sx="0.5"]').click();
   await page.locator('.rchip[data-set]').first().click();
   await page.click('[data-act="retarget-undo"]');
-  await page.click('[data-view="rot"]');
+  await page.click('[data-view="board"]');
   expect(errs).toEqual([]);
 });

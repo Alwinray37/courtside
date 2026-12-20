@@ -1,13 +1,13 @@
 /* App shell: header, lineup and view tabs, the current view, dialogs, toasts. */
 import { useEffect, useState } from 'react';
 import { registerSW } from 'virtual:pwa-register';
-import { curOf, goHome, lineupsOf, persist, saveLineup, teamOf, toast, useStore, type D, type View } from './store';
+import { curOf, goHome, lineupsOf, liveSave, persist, saveLineup, teamOf, toast, useStore, type D, type View } from './store';
 import { clone, helpers, lineupStatus, titleOf } from './lib/helpers';
 import { openDlg } from './lib/lineupDialog';
 import type { Lineup, Team } from './domain/types';
 import { HomeView, TeamDialog, BackupDialog, SaveBadge, openBackup, openTeamEdit } from './views/Home';
 import { BoardView, boardUndo } from './views/Board';
-import { RotationsView, ServeView } from './views/Rotations';
+import { ServeView } from './views/Rotations';
 import { RosterView } from './views/Roster';
 import { SetLibraryView } from './views/SetLibrary';
 import { LiveView } from './views/LiveSet';
@@ -73,14 +73,26 @@ function Header() {
   );
 }
 
+/** Pick a lineup. During a live set this only changes the formation: score, rotation, players and subs carry on. */
+function switchLineup(d: D, id: string) {
+  if (d.ui.cur === id) return;
+  d.ui.cur = id; d.ui.confirmDel = false; d.ui.fixLog = null;
+  const L = lineupsOf(d).find(l => l.id === id);
+  if (d.live && L && lineupsOf(d).some(l => l.id === d.live!.lu)) {
+    d.live.lu = id;
+    if (d.ui.view === 'live') d.live.log.unshift(`${d.live.us}-${d.live.them} Switched to ${titleOf(L)}`);
+    liveSave(d);
+  }
+}
+
 function Tabs() {
   const { s, up } = useStore();
   const team = teamOf(s)!, lineups = lineupsOf(s);
-  const views: [View, string][] = [['board', 'Board'], ['rot', 'Rotations'], ['live', 'Live set'], ['roster', 'Roster']];
+  const views: [View, string][] = [['board', 'Board'], ['live', 'Live set'], ['roster', 'Roster']];
   return (<>
     {lineups.length > 1 && <div className="lineups" role="tablist" aria-label="Lineups">{lineups.map(L => {
       const st = lineupStatus(L, team);
-      return <button key={L.id} className="lu" role="tab" aria-selected={L.id === s.ui.cur} data-lu={L.id} onClick={() => up(d => { d.ui.cur = L.id; d.ui.confirmDel = false; d.ui.fixLog = null; })}>
+      return <button key={L.id} className="lu" role="tab" aria-selected={L.id === s.ui.cur} data-lu={L.id} onClick={() => up(d => { switchLineup(d, L.id); })}>
         <span className={`dot ${st.e ? 'err' : st.w ? 'warn' : ''}`} />{titleOf(L)}</button>;
     })}</div>}
     <div className="views" role="tablist">{views.map(([k, t]) => <button key={k} className="vt" role="tab" aria-selected={s.ui.view === k} data-view={k} onClick={() => up(d => { d.ui.view = k; })}>{t}</button>)}</div>
@@ -94,7 +106,7 @@ function TeamScreen() {
     const ls = lineupsOf(s);
     if ((s.ui.cur && !ls.some(l => l.id === s.ui.cur)) || (!s.ui.cur && ls[0])) up(d => { const l2 = lineupsOf(d); d.ui.cur = l2[0] ? l2[0].id : null; });
   }, [s, up]);
-  const Body = { board: BoardView, rot: RotationsView, serve: ServeView, live: LiveView, roster: RosterView, calls: SetLibraryView }[s.ui.view];
+  const Body = { board: BoardView, serve: ServeView, live: LiveView, roster: RosterView, calls: SetLibraryView }[s.ui.view];
   return <><Header /><Tabs /><Body /><PrivacyFooter /></>;
 }
 
