@@ -154,3 +154,45 @@ test('Board shows the rule-problem summary and opens the rotation editor', async
   await expect(page.locator('[aria-label="Rotation 1 editor"]')).toBeVisible();
   await page.click('[data-act="close"]');
 });
+
+test('a planned sub is reversed at the opposite rotation, with the same popup', async ({ page }) => {
+  await page.getByRole('tab', { name: 'Live set' }).click();
+  const benchId = await page.locator('.bench .dchip').first().getAttribute('data-drag');
+  const outId = await page.locator('.pzcourt .dchip').first().getAttribute('data-drag');
+  await page.selectOption('#planIn', benchId);
+  await page.selectOption('#planOut', outId);
+  await page.selectOption('#planR', '2');
+  await page.click('[data-act="plan-add"]');
+  await expect(page.locator('.plan')).toContainText('R2 · back R5');
+  await page.selectOption('#liveR', '1');
+  await page.getByRole('button', { name: 'We receive' }).click();
+  const us = page.getByRole('button', { name: 'Point for us' }), them = page.getByRole('button', { name: 'Point for them' });
+  const rot = page.getByRole('button', { name: 'Change rotation' });
+  const onCourt = () => page.locator('[data-act="live-sub"]').evaluateAll(() => JSON.parse(localStorage.getItem('courtside-live')).slots);
+
+  await us.click();                                                   // side-out → R2: the planned sub comes up
+  await expect(rot).toHaveText('2');
+  await page.click('[data-act="sub-yes"]');
+  expect(await onCourt()).toContain(benchId);
+  for (const r of ['3', '4', '5']) { await them.click(); await us.click(); await expect(rot).toHaveText(r); if (r !== '5') await expect(page.locator('[data-act="sub-yes"]')).toHaveCount(0); }
+  await expect(page.locator('#subPick')).toContainText('in for');      // R5: same popup, reversed
+  await page.click('[data-act="sub-yes"]');
+  expect(await onCourt()).toContain(outId);
+  expect(await onCourt()).not.toContain(benchId);
+  await expect(page.locator('.pill.mono')).toContainText('Subs 2 /');
+});
+
+test('a planned sub that was skipped is not reversed', async ({ page }) => {
+  await page.getByRole('tab', { name: 'Live set' }).click();
+  const benchId = await page.locator('.bench .dchip').first().getAttribute('data-drag');
+  const outId = await page.locator('.pzcourt .dchip').first().getAttribute('data-drag');
+  await page.selectOption('#planIn', benchId); await page.selectOption('#planOut', outId); await page.selectOption('#planR', '2');
+  await page.click('[data-act="plan-add"]');
+  await page.selectOption('#liveR', '1');
+  await page.getByRole('button', { name: 'We receive' }).click();
+  const us = page.getByRole('button', { name: 'Point for us' }), them = page.getByRole('button', { name: 'Point for them' });
+  await us.click(); await page.click('[data-act="sub-no"]');
+  for (let i = 0; i < 3; i++) { await them.click(); await us.click(); }
+  await expect(page.getByRole('button', { name: 'Change rotation' })).toHaveText('5');
+  await expect(page.locator('[data-act="sub-yes"]')).toHaveCount(0);
+});

@@ -24,10 +24,15 @@ function labAt(L: Lineup, k: number, r: number) {
 export function syncLab(L: Lineup, st: LiveSet) { st.lab = [0, 1, 2, 3, 4, 5].map(k => labAt(L, k, st.r)); }
 export const labsFor = (L: Lineup, r: number) => [0, 1, 2, 3, 4, 5].map(k => labAt(L, k, r));
 
-// your planned subs ("P1 for P2 in R4") that are due in this rotation
+/** The rotation across from r (1↔4, 2↔5, 3↔6), where a planned sub is reversed. */
+export const oppositeRot = (r: number) => (r + 2) % 6 + 1;
+
+// your planned subs ("P1 for P2 in R1") that are due in this rotation, then their reversals ("P2 back for P1" in R4).
+// A reversal only comes up when the sub was made (the player who came in is still on court and the starter is on the bench).
 function liveDue(L: Lineup, st: LiveSet, team: Team): LiveSubDue[] {
   const ev: LiveSubDue[] = [], seen = new Set<number>(), h = helpers(team);
-  (st.plans || []).forEach(p => {
+  const plans = st.plans || [], back = plans.map(p => ({ in: p.out, out: p.in, r: oppositeRot(p.r) }));
+  plans.concat(back).forEach(p => {
     if (p.r !== st.r) return;
     const k = st.slots.indexOf(p.out);
     if (k < 0 || seen.has(k) || st.slots.includes(p.in) || p.in === st.lib) return;
