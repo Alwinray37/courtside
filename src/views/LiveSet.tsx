@@ -7,7 +7,7 @@ import { ENG, RT } from '../engine';
 import type { Lineup, LiveSet, Team } from '../domain/types';
 import { curOf, liveSave, saveLineup, saveTeam, teamOf, toast, useStore, type D, type LiveSetup } from '../store';
 import { clone, helpers, spotted, titleOf } from '../lib/helpers';
-import { liveLineup, liveManualSub, liveNew, liveOverrides, livePoint, liveSetRot, liveSubAnswer, setupFor, slotInZone, syncLab, zoneOfSlot } from '../lib/live';
+import { liveLineup, liveManualSub, liveNew, liveOverrides, oppositeRot, livePoint, liveSetRot, liveSubAnswer, setupFor, slotInZone, syncLab, zoneOfSlot } from '../lib/live';
 import { Court, FrontRowList } from '../components/Court';
 import { NInput } from '../components/NInput';
 
@@ -33,7 +33,7 @@ function PlansBox({ plans, ctx, ins, outs, r0, team }: { plans: Plan[]; ctx: 'se
   const h = helpers(team), pl = plans || [];
   const opt = (id: string) => <option key={id} value={id}>{(h.jer(id) ? h.jer(id) + ' ' : '') + h.nm(id)}</option>;
   const del = (i: number) => up(d => { const o = ctx === 'setup' ? ensureU(d) : d.live; if (o && o.plans) { o.plans.splice(i, 1); if (ctx === 'live') liveSave(d); } });
-  const chips = pl.length > 0 && <div className="planlist">{pl.map((p, i) => <span key={i} className="plan"><b>{h.nm(p.in)}</b> for <b>{h.nm(p.out)}</b> · R{p.r}<button data-act="plan-del" aria-label="Remove planned sub" onClick={() => del(i)}>×</button></span>)}</div>;
+  const chips = pl.length > 0 && <div className="planlist">{pl.map((p, i) => <span key={i} className="plan"><b>{h.nm(p.in)}</b> for <b>{h.nm(p.out)}</b> · R{p.r} · back R{oppositeRot(p.r)}<button data-act="plan-del" aria-label="Remove planned sub" onClick={() => del(i)}>×</button></span>)}</div>;
   if (ctx === 'live') return pl.length ? <div className="sec plans"><h3>Planned subs</h3>{chips}</div> : null;
   return (
     <div className="plans"><div className="lbl2">Planned subs</div>{chips}
@@ -49,7 +49,7 @@ function PlansBox({ plans, ctx, ins, outs, r0, team }: { plans: Plan[]; ctx: 'se
             U.plans = (U.plans || []).filter(p => !(p.r === r && p.out === o)).concat({ in: i, out: o, r });
           });
         }}>Add</button></div>
-      <p className="small" style={{ margin: '6px 0 0' }}>When the rotation comes up, you’re asked before the sub is made.</p></div>
+      <p className="small" style={{ margin: '6px 0 0' }}>When the rotation comes up, you’re asked before the sub is made. At the opposite rotation (1↔4, 2↔5, 3↔6) you’re asked to sub the starter back in.</p></div>
   );
 }
 
