@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import { registerSW } from 'virtual:pwa-register';
 import { curOf, goHome, lineupsOf, liveSave, persist, saveLineup, teamOf, toast, useStore, type D, type View } from './store';
-import { clone, helpers, lineupStatus, titleOf } from './lib/helpers';
+import { clone, lineupStatus, titleOf } from './lib/helpers';
 import { openDlg } from './lib/lineupDialog';
 import type { Lineup, Team } from './domain/types';
 import { HomeView, TeamDialog, BackupDialog, SaveBadge, openBackup, openTeamEdit } from './views/Home';
@@ -18,18 +18,6 @@ export function PrivacyFooter() {
   return <footer className="privacy-note">Privacy: Team, player, lineup, and live set data are saved in this browser on this device. Courtside has no account or server for your data. Download a backup to keep or move it.</footer>;
 }
 
-function sysLine(L: Lineup, team: Team) {
-  const { full, nm } = helpers(team, L), s = L.setters || [];
-  if (L.system === '5-2' && L.swaps && L.swaps[0]) return `${full(L.swaps[0].starter)} sets from the back row, ${full(L.swaps[0].sub)} subs in to set from the front row`;
-  if (L.system === '6-2') {
-    const sw = (L.swaps || []).filter(x => s.includes(x.starter));
-    return sw.length ? `${s.map(full).join(' and ')} set from the back row. In the front row ${sw.map(x => `${full(x.sub)} hits for ${nm(x.starter)}`).join(', ')}${sw.length < 2 ? `; ${nm(s.find(id => !sw.some(x => x.starter === id))!)} hits for herself` : ''}` : `${s.map(full).join(' and ')} set from the back row and hit from the front row`;
-  }
-  if (L.system === '4-2') return `${s.map(full).join(' and ')} set from the front row`;
-  return `${s.map(full).join(', ')} sets all six rotations`;
-}
-const subLine = (L: Lineup, team: Team) => { const nm = helpers(team, L).nm; return (L.subs || []).filter(s => s.in && s.out).map(s => `${nm(s.in)} for ${nm(s.out)} (R${s.rs.join(', R')})`).join(' · '); };
-
 /** Open the new / edit lineup dialog (or send the coach to the roster when there aren't enough players). */
 export function startLineupDlg(d: D, mode: 'new' | 'edit') {
   const team = teamOf(d)!, L = mode === 'new' ? null : curOf(d);
@@ -38,38 +26,43 @@ export function startLineupDlg(d: D, mode: 'new' | 'edit') {
   d.ui.dlg = o.D;
 }
 
+/** Team header: back to all teams and the save state, then the team and lineup with Edit and a More menu. */
 function Header() {
   const { s, up } = useStore();
   const team = teamOf(s)!, L = curOf(s);
-  const sub = L ? subLine(L, team) : '';
+  const menu = (fn: (d: D) => void) => (e: React.MouseEvent<HTMLElement>) => { e.currentTarget.closest('details')?.removeAttribute('open'); up(fn); };
   return (
-    <div className="top"><div>
-      <div className="brand"><button className="backlink" data-act="home" aria-label="All teams" onClick={() => { up(goHome); window.scrollTo(0, 0); }}>
-        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>All teams</button>
-        <span className="eyebrow">{team.name}{team.season ? ` · ${team.season}` : ''}</span></div>
-      <h1>{L ? <><span className="sys">{L.system} –</span> {L.name}</> : team.name}</h1>
-      <div className="sub">{L ? <>{sysLine(L, team)}{sub ? ` · ${sub}` : ''}{L.source && <> · <span className="small">{L.source}</span></>}</> : `${team.players.length} players`} <SaveBadge /></div>
-    </div>
-      <div className="actions">
-        <button className="btn primary" data-act="new" onClick={() => up(d => startLineupDlg(d, 'new'))}>+ New lineup</button>
-        {L && <button className="btn" data-act="edit" onClick={() => up(d => startLineupDlg(d, 'edit'))}>Edit setup</button>}
-        {L && s.ui.confirmDel
-          ? <span className="confirm">Delete “{L.name}”? <button className="btn danger" data-act="del-yes" onClick={() => up(d => {
-            d.ui.confirmDel = false; const tid = d.ui.teamId!;
-            d.db.lineups[tid] = d.db.lineups[tid].filter(x => x.id !== L.id); d.ui.cur = d.db.lineups[tid][0] ? d.db.lineups[tid][0].id : null;
-            persist(d); toast(d, 'Lineup deleted');
-          })}>Delete</button><button className="btn ghost" data-act="del-no" onClick={() => up(d => { d.ui.confirmDel = false; })}>Keep</button></span>
-          : <details className="more"><summary className="btn">More</summary><div className="menu">
-            {L && <button data-act="dup" onClick={e => { e.currentTarget.closest('details')?.removeAttribute('open'); up(d => {
-              const c = clone(L); c.id = 'l' + Date.now().toString(36); c.name = L.name + ' (copy)'; c.sort = Date.now(); c.source = `Copied from ${L.name}`;
-              d.db.lineups[d.ui.teamId!].push(c); d.ui.cur = c.id; saveLineup(d, d.db.lineups[d.ui.teamId!].at(-1)!); toast(d, 'Duplicated');
-            }); }}>Duplicate lineup</button>}
-            <button data-act="calls" onClick={e => { e.currentTarget.closest('details')?.removeAttribute('open'); up(d => { d.ui.view = 'calls'; }); }}>Set library</button>
-            <button data-act="team-edit" onClick={e => { e.currentTarget.closest('details')?.removeAttribute('open'); up(d => openTeamEdit(d, team.id)); }}>Edit team name</button>
-            <button data-act="backup" onClick={e => { e.currentTarget.closest('details')?.removeAttribute('open'); up(openBackup); }}>Backup &amp; restore</button>
-            {L && <button className="danger" data-act="del" onClick={e => { e.currentTarget.closest('details')?.removeAttribute('open'); up(d => { d.ui.confirmDel = true; }); }}>Delete lineup</button>}
-          </div></details>}
-      </div></div>
+    <header className="top team-top">
+      <div className="top-bar">
+        <button className="backlink" data-act="home" aria-label="All teams" onClick={() => { up(goHome); window.scrollTo(0, 0); }}>
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>All teams</button>
+        <SaveBadge /></div>
+      <div className="top-main">
+        <div className="top-title">
+          <div className="eyebrow">{team.name}{team.season ? ` · ${team.season}` : ''}</div>
+          <h1>{L ? <><span className="sys">{L.system}</span> {L.name}</> : team.name}</h1></div>
+        <div className="actions">
+          {!L && <button className="btn primary" data-act="new" onClick={() => up(d => startLineupDlg(d, 'new'))}>+ New lineup</button>}
+          {L && <button className="btn" data-act="edit" onClick={() => up(d => startLineupDlg(d, 'edit'))}>Edit setup</button>}
+          {L && s.ui.confirmDel
+            ? <span className="confirm">Delete “{L.name}”? <button className="btn danger" data-act="del-yes" onClick={() => up(d => {
+              d.ui.confirmDel = false; const tid = d.ui.teamId!;
+              d.db.lineups[tid] = d.db.lineups[tid].filter(x => x.id !== L.id); d.ui.cur = d.db.lineups[tid][0] ? d.db.lineups[tid][0].id : null;
+              persist(d); toast(d, 'Lineup deleted');
+            })}>Delete</button><button className="btn ghost" data-act="del-no" onClick={() => up(d => { d.ui.confirmDel = false; })}>Keep</button></span>
+            : <details className="more"><summary className="btn">More</summary><div className="menu">
+              {L && <button data-act="new" onClick={menu(d => startLineupDlg(d, 'new'))}>New lineup</button>}
+              {L && <button data-act="dup" onClick={menu(d => {
+                const c = clone(L); c.id = 'l' + Date.now().toString(36); c.name = L.name + ' (copy)'; c.sort = Date.now(); c.source = `Copied from ${L.name}`;
+                d.db.lineups[d.ui.teamId!].push(c); d.ui.cur = c.id; saveLineup(d, d.db.lineups[d.ui.teamId!].at(-1)!); toast(d, 'Duplicated');
+              })}>Duplicate lineup</button>}
+              <button data-act="calls" onClick={menu(d => { d.ui.view = 'calls'; })}>Set library</button>
+              <button data-act="team-edit" onClick={menu(d => openTeamEdit(d, team.id))}>Edit team name</button>
+              <button data-act="backup" onClick={menu(openBackup)}>Backup &amp; restore</button>
+              {L && <button className="danger" data-act="del" onClick={menu(d => { d.ui.confirmDel = true; })}>Delete lineup</button>}
+            </div></details>}
+        </div></div>
+    </header>
   );
 }
 
