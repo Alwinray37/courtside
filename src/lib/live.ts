@@ -3,9 +3,11 @@
    so whoever stands in a slot plays that position: spots, calls and lines follow the slot, not the player.
    Rule: once a player has played a slot this set she can only come back into that slot (override for injuries).
    Ported from the legacy live-set.js; these work on Immer drafts. */
-import type { Lineup, LiveSet, LiveSubDue, Rotation, Team } from '../domain/types';
+import type { Game, GameFormat, Lineup, LiveSet, LiveSubDue, Rotation, SetRec, Side, Team } from '../domain/types';
 import type { LiveSetup } from '../store';
+import { ENG } from '../engine';
 import { clone, helpers, isF } from './helpers';
+import { DEFAULT_FORMAT, OUT, labelOf, setWinner, targetFor } from './stats';
 
 export const zoneOfSlot = (k: number, r: number) => [1, 2, 3, 4, 5, 6][((k - (r - 1)) % 6 + 6) % 6];
 export const slotInZone = (z: number, r: number) => [0, 1, 2, 3, 4, 5].find(k => zoneOfSlot(k, r) === z)!;
@@ -131,4 +133,60 @@ export function liveManualSub(st: LiveSet, k: number, id: string, override: bool
   pairUp(st, id, out);
   st.subs++;
   st.log.unshift(`Sub: ${h.nm(id)} in for ${h.nm(out)} at ${h.lblBase(st.lab[k])}${override ? ' (override, injury)' : ''}`);
+}
+
+/* ---------- games: one event per rally, logged on the game's current set ---------- */
+export function newGame(teamId: string, opponent: string, lineupId: string, format: GameFormat = DEFAULT_FORMAT): Game {
+  return { id: 'g' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), teamId, opponent: opponent || 'Them', date: new Date().toISOString(), lineupId,
+    format: clone(format), sets: [], winner: null, status: 'live' };
+}
+export function newSetRec(g: Game, startRotation: number, startServe: Side): SetRec {
+  const n = g.sets.length + 1;
+  return { n, target: targetFor(g.format, n), startRotation, startServe, events: [], subs: [], final: null, winner: null };
+}
+/** Our six actually on court right now (subs and libero applied; the libero never serves) and the three in the front row. */
+export function onCourtOf(L: Lineup, st: LiveSet): { onCourt: string[]; frontRow: string[] } {
+  const c = ENG.court(liveLineup(L, st), st.r), z: Record<number, string> = { ...c.zones };
+  if (st.serving === 'us' && c.libero && c.libero.zone === 1) z[1] = c.libero.replaces;
+  return { onCourt: [1, 2, 3, 4, 5, 6].map(k => z[k]).filter(Boolean), frontRow: [2, 3, 4].map(k => z[k]).filter(Boolean) };
+}
+/** The rotation and server after a rally, from the rally before it (for resuming a set). */
+export function afterEvent(e: { pointTo: Side; serving: Side; rotation: number }) {
+  return { r: e.pointTo === 'us' && e.serving === 'them' ? e.rotation % 6 + 1 : e.rotation, serving: e.pointTo };
+}
+export const setOver = (st: LiveSet, set: SetRec | null, winBy = 2) => !!set && !set.final && !!setWinner(st.us, st.them, set.target, winBy);
+const syncCounts = (st: LiveSet, set: SetRec | null) => { if (set) { st.evN = set.events.length; st.subN = set.subs.length; } };
+
+/** A rally ends with `code` (credited to playerId, or null for a team outcome): score it with the usual live set rules and log the event. */
+export function liveRally(L: Lineup, st: LiveSet, set: SetRec | null, code: string, playerId: string | null, team: Team, winBy = 2): boolean {
+  const o = OUT[code]; if (!o || st.pending || setOver(st, set, winBy)) return false;
+  syncLab(L, st);
+  const before = { serving: st.serving, rotation: st.r, ...onCourtOf(L, st) };
+  syncCounts(st, set);
+  livePoint(L, st, o.to === 'us', team);
+  const sc = `${st.us}-${st.them} `, i = st.log.findIndex(l => l.startsWith(sc));
+  if (!o.other && i >= 0) { const h = helpers(team); st.log[i] = sc + labelOf(code) + (playerId ? ` (${h.jer(playerId) ? '#' + h.jer(playerId) + ' ' : ''}${h.nm(playerId)})` : '') + '. ' + st.log[i].slice(sc.length); }
+  if (set) {
+    set.events.push({ i: set.events.length, t: new Date().toISOString(), code, playerId, pointTo: o.to, ...before, scoreAfter: { us: st.us, them: st.them } });
+    st.evN = set.events.length;
+  }
+  return true;
+}
+/** Run a sub (manual or planned) and log who came in for whom on the game's set. */
+export function withSubLog(st: LiveSet, set: SetRec | null, run: () => void) {
+  syncCounts(st, set);
+  const before = st.slots.slice();
+  run();
+  if (!set) return;
+  st.slots.forEach((id, k) => { if (id !== before[k]) set.subs.push({ at: set.events.length, out: before[k], in: id }); });
+  st.subN = set.subs.length;
+}
+/** Undo the last thing done in the set: the live state steps back, and the set's events and subs are trimmed to match. */
+export function liveUndo(st: LiveSet, set: SetRec | null): LiveSet | null {
+  const prev = st.hist.pop(); if (!prev) return null;
+  if (set && !set.final) {
+    if (prev.evN !== undefined && set.events.length > prev.evN) set.events.splice(prev.evN);
+    if (prev.subN !== undefined && set.subs.length > prev.subN) set.subs.splice(prev.subN);
+  }
+  return { ...prev, hist: st.hist, plans: st.plans, lu: st.lu } as LiveSet;   // undo never switches the lineup back
 }

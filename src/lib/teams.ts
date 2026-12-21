@@ -1,5 +1,5 @@
 /* Teams: roster parsing, new teams, the sample team, and backup files. */
-import type { Backup, DBState, Lineup, Player, Role, Team } from '../domain/types';
+import type { Backup, DBState, Game, Lineup, Player, Role, Team } from '../domain/types';
 import { GLOSSARY, POS_LABEL, ROSTER14, SAMPLE_IDS, SAMPLE_LINEUP, SAMPLE_LINEUP_62, SAMPLE_ROSTER, SEASON_DEFAULT, SIX_MAP } from './constants';
 import { clone } from './helpers';
 import { relInit, subInit } from './setTarget';
@@ -125,8 +125,11 @@ export function seedSample(db: DBState) {
 /* ---------- backups ---------- */
 export function backupJSON(db: DBState, ids: string[]): string {
   const teams: Record<string, Team> = {}, lineups: Record<string, Lineup[]> = {};
-  ids.forEach(id => { teams[id] = db.teams[id]; lineups[id] = db.lineups[id] || []; });
+  const games: Record<string, Game[]> = {};
+  ids.forEach(id => { teams[id] = db.teams[id]; lineups[id] = db.lineups[id] || []; const done = ((db.games && db.games[id]) || []).filter(g => g.status === 'final'); if (done.length) games[id] = done; });
   const b: Backup = { app: 'courtside', v: 1, exportedAt: new Date().toISOString(), teams, lineups };
+  // finished games only (a game in progress is like the live set: it stays on this device). No games, no key: those backups are what they always were.
+  if (Object.keys(games).length) b.games = games;
   return JSON.stringify(b);
 }
 export const backupFileName = (label: string) => `${label.replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase() || 'lineups'}-${new Date().toISOString().slice(0, 10)}.json`;
@@ -142,6 +145,10 @@ export function restoreBackup(db: DBState, text: string): { ok: boolean; msg: st
     t.id = id; t.glossary = t.glossary || clone(GLOSSARY); if (t.source === 'sample') { t.source = 'backup'; delete t.sampleV; }
     if (db.teams[id]) upd++; else add++;
     db.teams[id] = t; db.lineups[id] = (d!.lineups && d!.lineups[id]) || []; ids.push(id);
+    if (d!.games && Array.isArray(d!.games[id])) {   // a backup without games keeps the games you have; one with games adds them (same id: the file's copy)
+      const have = (db.games || (db.games = {}))[id] || [], ids2 = new Set(d!.games[id].map(g => g.id));
+      db.games[id] = d!.games[id].concat(have.filter(g => !ids2.has(g.id))).sort((a, b) => b.date.localeCompare(a.date));
+    }
   });
   return { ok: true, msg: `Restored ${add + upd} team${add + upd === 1 ? '' : 's'}${upd ? ` (${upd} replaced)` : ''}.`, ids };
 }
