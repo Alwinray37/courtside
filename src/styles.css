@@ -489,11 +489,6 @@ details.more .menu button.danger{color:var(--err)}
 
 /* live stats: player modal (bottom sheet on phones, centered card on iPad), team buttons, last points, set end */
 .setline{margin:-4px 0 8px;text-align:center}
-.teambtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
-.teambtns .tb{display:grid;justify-items:center;gap:0;min-height:44px;min-width:0;padding:5px 6px;white-space:nowrap;font-size:14px;line-height:1.15}
-.teambtns .tb small{font-weight:500;font-size:11.5px;color:var(--ink-3)}
-.teambtns .tb.us{border-color:var(--ok);color:var(--ok)}
-.teambtns .tb.them{border-color:var(--err);color:var(--err)}
 .libchip{display:flex;align-items:center;gap:6px;width:100%;margin-top:4px;border:1px solid var(--lib);background:var(--card);color:var(--ink);border-radius:8px;padding:8px 10px;font:inherit;font-size:13px;cursor:pointer;text-align:left}
 .libchip b{background:var(--lib);color:var(--lib-ink);border-radius:999px;padding:1px 8px;font-family:var(--display)}
 .libchip span{margin-left:auto;font-size:12px;color:var(--ink-3)}

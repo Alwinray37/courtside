@@ -8,7 +8,7 @@ import type { Game, Lineup, LiveSet, SetRec, Team } from '../domain/types';
 import { curOf, gameOfLive, gameSave, liveGameOf, liveSave, saveLineup, saveTeam, setOfLive, teamOf, toast, useStore, type D, type LiveSetup } from '../store';
 import { clone, helpers, spotted, titleOf } from '../lib/helpers';
 import { afterEvent, liveLineup, liveManualSub, liveNew, liveOverrides, liveRally, liveSetRot, liveSubAnswer, liveUndo, newGame, newSetRec, onCourtOf, setOver, setupFor, slotInZone, syncLab, withSubLog, zoneOfSlot } from '../lib/live';
-import { LOSS_CODES, OUT, OUTCOMES, WIN_CODES, forSet, gameWinner, labelOf, setScore, setWinner, setsWon, type Stats } from '../lib/stats';
+import { LOSS_CODES, OUT, canon, OUTCOMES, WIN_CODES, forSet, gameWinner, labelOf, setScore, setWinner, setsWon, type Stats } from '../lib/stats';
 import { Court, FrontRowList } from '../components/Court';
 import { NInput } from '../components/NInput';
 import { startLineupDlg } from '../App';
@@ -227,7 +227,7 @@ function PlayerModal({ L, st, team, lim }: { L: Lineup; st: LiveSet; team: Team;
   const pos = isLib ? h.lblBase((L.liberos || [])[0] || '') || 'L' : h.lblBase(st.lab[U.k]);
   const zone = isLib ? (ENG.court(liveLineup(L, st), st.r).libero || { zone: 0 }).zone : zoneOfSlot(U.k, st.r);
   const mine = set ? set.events.filter(e => e.playerId === id) : [];
-  const kills = mine.filter(e => e.code === 'kill').length, errs = mine.filter(e => LOSS_CODES.includes(e.code)).length;
+  const kills = mine.filter(e => e.code === 'kill').length, errs = mine.filter(e => LOSS_CODES.includes(canon(e.code))).length;
   const sub = (pid: string, override: boolean) => up(d => {
     if (!d.live) return;
     withSubLog(d.live as LiveSet, setOfLive(d), () => liveManualSub(d.live as LiveSet, U.k, pid, override, teamOf(d) as Team));
@@ -371,7 +371,7 @@ function Live({ L, team, st0 }: { L: Lineup; team: Team; st0: LiveSet }) {
         d.ui.liveRename = null;
       })} />
     : <button className="team tname" data-act="live-rename" title="Rename" onClick={() => up(d => { d.ui.liveRename = side; })}>{side === 'us' ? usName : st.names.them}<span className={`serve ${st.serving === side ? 'on' : ''}`} /></button>;
-  // the big score buttons log a point with no detail; the player modal and the two team buttons log how it was won or lost
+  // the big score buttons log an uncategorized point; the player modal logs how it was won or lost
   const rally = (code: string) => up(d => {
     const LL = curOf(d) as Lineup, gg = gameOfLive(d); if (!LL || !d.live) return;
     if (liveRally(LL, d.live as LiveSet, setOfLive(d), code, null, teamOf(d) as Team, gg ? gg.format.winBy : 2)) save(d);
@@ -397,9 +397,6 @@ function Live({ L, team, st0 }: { L: Lineup; team: Team; st0: LiveSet }) {
           up(d => { const gg = gameOfLive(d); if (gg) { endGame(d, gg); return; } d.ui.lastSet = d.live; d.live = null; d.ui.liveSetup = null; d.ui.liveSub = null; d.ui.liveRot = null; liveSave(d); });
         }}>{g ? 'End game' : 'New set'}</button>
         <span style={{ marginLeft: 'auto' }} className="pill neutral mono">Subs {st.subs} / {lim}</span></div>
-      <div className="teambtns">
-        <button className="btn tb us" data-act="opp-error" disabled={dis} onClick={() => rally('opp_error')}>Their error <small>+1 us</small></button>
-        <button className="btn tb them" data-act="opp-kill" disabled={dis} onClick={() => rally('opp_kill')}>Their kill (untouched) <small>+1 them</small></button></div>
       <div className="sec"><div className="basebox"><h3>Base · R{st.r} <span className="small" style={{ textTransform: 'none', letterSpacing: 0, fontWeight: 500 }}>tap a player to log a point or sub</span></h3><div className="pznet">Net</div><div className="pzcourt">{[4, 3, 2, 5, 6, 1].map(baseCell)}</div>
         {st.lib && <button className="libchip" data-act="live-lib" disabled={dis || !libOn} onClick={() => up(d => { d.ui.liveSub = { k: -1 }; })}>
           <b>L {h.jer(st.lib) ? '#' + h.jer(st.lib) : ''}</b> {h.nm(st.lib)} <span>{libOn && c.libero ? `in for ${h.nm(c.libero.replaces)}` : 'off court this rotation'}</span></button>}</div></div>

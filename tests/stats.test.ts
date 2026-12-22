@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import type { DBState, Game, Lineup, LiveSet, SetRec, Team } from '../src/domain/types';
 import { seedSample } from '../src/lib/teams';
 import { liveManualSub, liveNew, liveRally, liveUndo, newGame, newSetRec, onCourtOf, setOver, setupFor, withSubLog } from '../src/lib/live';
-import { DEFAULT_FORMAT, LOSS_CODES, OUTCOMES, WIN_CODES, forGame, forSet, gameWinner, setWinner, targetFor } from '../src/lib/stats';
+import { DEFAULT_FORMAT, LOSS_CODES, OUTCOMES, WIN_CODES, forGame, forSet, gameWinner, labelOf, setWinner, targetFor } from '../src/lib/stats';
 
 function sample() {
   const db = { v: 1, teams: {}, lineups: {}, cur: null } as DBState;
@@ -140,6 +140,13 @@ describe('stats from rally events', () => {
     const S = forSet(set);
     expect(S.worst!.r).toBe(4);   // 3 lost each in R4 and R5; R4's net is worse
     expect(S.rotations[3].topLoss).toEqual({ code: 'aced', n: 3, phase: 'serve receive' });
+  });
+  it('old ball-handling points count as unforced errors', () => {
+    const ev = (code: string) => ({ i: 0, t: '', code, playerId: 'a', pointTo: 'them' as const, serving: 'us' as const, rotation: 1, onCourt: ['a'], frontRow: [], scoreAfter: { us: 0, them: 0 } });
+    const S = forSet({ n: 1, target: 25, startRotation: 1, startServe: 'us', subs: [], final: null, winner: null, events: [ev('ball_handling'), ev('unforced')] } as SetRec);
+    expect(S.gave.unforced).toBe(2);
+    expect(S.players.find(p => p.id === 'a')!.codes.unforced).toBe(2);
+    expect(labelOf('ball_handling')).toBe('Unforced error');
   });
 });
 

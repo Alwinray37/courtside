@@ -45,10 +45,10 @@ test('log points by player, finish a set, start set 2, and see the game stats', 
   await skipSub(page);
   await expect(them(page)).toHaveText('1');
 
-  // team buttons: their error / their untouched kill
-  await page.locator('[data-act="opp-error"]').click(); await skipSub(page);
+  // score buttons: uncategorized points
+  await page.locator('[data-act="pt-us"]').click(); await skipSub(page);
   await expect(us(page)).toHaveText('2');
-  await page.locator('[data-act="opp-kill"]').click(); await skipSub(page);
+  await page.locator('[data-act="pt-them"]').click(); await skipSub(page);
   await expect(them(page)).toHaveText('2');
 
   // undo takes the last point off
@@ -66,7 +66,7 @@ test('log points by player, finish a set, start set 2, and see the game stats', 
   await expect(page.getByRole('button', { name: 'Change rotation' })).toHaveText(rot);
 
   // run the set out to 25
-  for (let i = 0; i < 23; i++) { await page.locator('[data-act="opp-error"]').click(); await skipSub(page); }
+  for (let i = 0; i < 23; i++) { await page.locator('[data-act="pt-us"]').click(); await skipSub(page); }
   const end = page.getByRole('dialog', { name: 'Set complete' });
   await expect(end).toBeVisible();
   await expect(end.locator('.se-title')).toContainText('Set 1 ·');
@@ -76,14 +76,14 @@ test('log points by player, finish a set, start set 2, and see the game stats', 
   await end.locator('[data-act="set-undo"]').click();
   await expect(end).toBeHidden();
   await expect(us(page)).toHaveText('24');
-  await page.locator('[data-act="opp-error"]').click(); await skipSub(page);
+  await page.locator('[data-act="pt-us"]').click(); await skipSub(page);
   await end.locator('[data-act="set-save"]').click();
 
   // set 2 starts from the setup screen, as part of the same game
   await expect(page.locator('.gamebar')).toContainText('Game vs Rivals · sets 1-0 · Set 2 to 25');
   await page.getByRole('button', { name: 'We receive' }).click();
   await expect(page.locator('.setline')).toContainText('Set 2 · to 25 · sets 1-0');
-  for (let i = 0; i < 25; i++) { await page.locator('[data-act="opp-error"]').click(); await skipSub(page); }
+  for (let i = 0; i < 25; i++) { await page.locator('[data-act="pt-us"]').click(); await skipSub(page); }
   const over = page.getByRole('dialog', { name: 'Game over' });
   await expect(over.locator('.se-title')).toContainText('wins 2-0');
   await over.locator('[data-act="set-save"]').click();
@@ -111,7 +111,7 @@ test('log points by player, finish a set, start set 2, and see the game stats', 
 
 test('a game in progress can be resumed from the Games tab after the set is ended early', async ({ page }) => {
   await startGame(page, 'We receive');
-  for (let i = 0; i < 3; i++) { await page.locator('[data-act="opp-error"]').click(); await skipSub(page); }
+  for (let i = 0; i < 3; i++) { await page.locator('[data-act="pt-us"]').click(); await skipSub(page); }
   // drop the live set (as if it was lost), keeping the saved game
   await page.evaluate(() => localStorage.removeItem('courtside-live'));
   await page.reload();
@@ -131,12 +131,12 @@ for (const [name, vp] of [['phone SE', { width: 375, height: 667 }], ['iPad land
     await expectFits(page, '.panel.pm');
     await page.locator('[data-act="live-sub-close"]').click();
     for (let i = 0; i < 12; i++) {   // a mix of outcomes so the review lists are full
-      const code = ['kill', 'ace', 'block_kill', 'tip', 'dump', 'aced', 'serve_err', 'hit_err', 'blocked', 'shank', 'net_line', 'ball_handling'][i];
+      const code = ['kill', 'ace', 'block_kill', 'tip', 'dump', 'aced', 'serve_err', 'hit_err', 'blocked', 'shank', 'net_line', 'unforced'][i];
       await page.locator('[data-act="live-sub"]').nth(i % 6).click();
       await page.locator(`[data-act="stat"][data-code="${code}"]`).click(); await skipSub(page);
     }
-    await page.locator('[data-act="opp-kill"]').click(); await skipSub(page);
-    for (let i = 0; i < 40 && !(await page.getByRole('dialog', { name: 'Set complete' }).count()); i++) { await page.locator('[data-act="opp-error"]').click(); await skipSub(page); }
+    await page.locator('[data-act="pt-them"]').click(); await skipSub(page);
+    for (let i = 0; i < 40 && !(await page.getByRole('dialog', { name: 'Set complete' }).count()); i++) { await page.locator('[data-act="pt-us"]').click(); await skipSub(page); }
     await expect(page.getByRole('dialog', { name: 'Set complete' })).toBeVisible();
     await expectFits(page, '.panel.setend');
   });

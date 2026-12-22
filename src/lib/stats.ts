@@ -18,7 +18,6 @@ export const OUTCOMES: Outcome[] = [
   { code: 'blocked', label: 'Got blocked', short: 'Blkd', to: 'them' },
   { code: 'shank', label: 'Touch / shank', short: 'Shank', to: 'them' },
   { code: 'net_line', label: 'Net or line fault', short: 'Net', to: 'them' },
-  { code: 'ball_handling', label: 'Ball-handling error', short: 'BH', to: 'them' },
   { code: 'unforced', label: 'Unforced error', short: 'UE', to: 'them' },
   // no player on our side to credit
   { code: 'opp_error', label: 'Their error', short: 'Opp err', to: 'us', team: true },
@@ -27,7 +26,10 @@ export const OUTCOMES: Outcome[] = [
   { code: 'us_other', label: 'Point (no detail)', short: 'Other', to: 'us', team: true, other: true },
   { code: 'them_other', label: 'Point (no detail)', short: 'Other', to: 'them', team: true, other: true },
 ];
-export const OUT = Object.fromEntries(OUTCOMES.map(o => [o.code, o])) as Record<string, Outcome>;
+/** Retired codes still in saved games, read as the code that replaced them. */
+const ALIAS: Record<string, string> = { ball_handling: 'unforced' };
+export const canon = (code: string) => ALIAS[code] || code;
+export const OUT = Object.fromEntries([...OUTCOMES.map(o => [o.code, o]), ...Object.entries(ALIAS).map(([a, c]) => [a, OUTCOMES.find(o => o.code === c)])]) as Record<string, Outcome>;
 export const WIN_CODES = OUTCOMES.filter(o => o.to === 'us' && !o.team).map(o => o.code);
 export const LOSS_CODES = OUTCOMES.filter(o => o.to === 'them' && !o.team).map(o => o.code);
 export const labelOf = (code: string) => (OUT[code] && OUT[code].label) || code;
@@ -92,14 +94,14 @@ function statsOf(sets: SetRec[]): Stats {
     set.events.forEach((e: RallyEvent) => {
       st.rallies++;
       const won = e.pointTo === 'us';
-      if (won) { st.us++; inc(st.earned, e.code); } else { st.them++; inc(st.gave, e.code); }
+      if (won) { st.us++; inc(st.earned, canon(e.code)); } else { st.them++; inc(st.gave, canon(e.code)); }
       if (e.serving === 'them') { st.sideout.n++; if (won) st.sideout.won++; } else { st.pointScoring.n++; if (won) st.pointScoring.won++; }
       len = run === e.pointTo ? len + 1 : 1; run = e.pointTo; if (len > st.runs[run]) st.runs[run] = len;
       e.onCourt.forEach(id => { const p = pl(id); p.played++; if (e.frontRow.includes(id)) p.front++; else p.back++; });
-      if (e.playerId) { const p = pl(e.playerId); inc(p.codes, e.code); if (won) p.won++; else p.gave++; }
+      if (e.playerId) { const p = pl(e.playerId); inc(p.codes, canon(e.code)); if (won) p.won++; else p.gave++; }
       const rr = R[e.rotation - 1];
       if (rr) {
-        if (won) rr.won++; else { rr.lost++; inc(rr.losses, `${e.serving}|${e.code}`); }
+        if (won) rr.won++; else { rr.lost++; inc(rr.losses, `${e.serving}|${canon(e.code)}`); }
         if (e.serving === 'them') { rr.recv++; if (won) rr.recvWon++; }
       }
     });
