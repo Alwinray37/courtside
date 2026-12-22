@@ -55,6 +55,14 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(30px,4.4vw,46px);l
 h1 .sys{color:var(--ink-3);font-weight:700}
 .sub{color:var(--ink-2);margin-top:6px;font-size:14px}
 .actions{display:flex;flex-wrap:wrap;gap:8px}
+/* team header: a thin bar (back, save state), then title and actions on one row */
+.team-top{display:block}
+.top-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.top-bar .pill{font-size:12px;padding:3px 9px}
+.top-main{display:flex;align-items:flex-end;justify-content:space-between;gap:10px 16px;flex-wrap:wrap}
+.top-title{min-width:0}
+.team-top h1{margin-top:2px;font-size:clamp(28px,4vw,40px)}
+.team-top h1 .sys{margin-right:2px}
 .btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--rule);background:var(--card);border-radius:8px;padding:7px 12px;font-weight:600;font-size:14px;color:var(--ink)}
 .btn:hover{border-color:var(--ink-3)}
 .btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -581,3 +589,4 @@ details.more .menu button.danger{color:var(--err)}
 .ptable tr.pexp td{text-align:left;white-space:normal;background:var(--bg);cursor:default}
 .pexp-in{font-size:13px}
 .rtable tr.worst td,.rtable tr.worst .pcol{background:var(--err-soft)}
+@media (max-width:600px){.team-top details.more .menu{left:0;right:auto}}
