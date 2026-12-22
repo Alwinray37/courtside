@@ -11,6 +11,7 @@ import { ServeView } from './views/Rotations';
 import { RosterView } from './views/Roster';
 import { SetLibraryView } from './views/SetLibrary';
 import { LiveView } from './views/LiveSet';
+import { GamesView } from './views/Games';
 import { Editor } from './views/Editor';
 import { LineupDialog } from './views/LineupDialog';
 
@@ -88,14 +89,14 @@ function switchLineup(d: D, id: string) {
 function Tabs() {
   const { s, up } = useStore();
   const team = teamOf(s)!, lineups = lineupsOf(s);
-  const views: [View, string][] = [['board', 'Board'], ['live', 'Live set'], ['roster', 'Roster']];
+  const views: [View, string][] = [['board', 'Board'], ['live', 'Live set'], ['games', 'Games'], ['roster', 'Roster']];
   return (<>
     {lineups.length > 1 && <div className="lineups" role="tablist" aria-label="Lineups">{lineups.map(L => {
       const st = lineupStatus(L, team);
       return <button key={L.id} className="lu" role="tab" aria-selected={L.id === s.ui.cur} data-lu={L.id} onClick={() => up(d => { switchLineup(d, L.id); })}>
         <span className={`dot ${st.e ? 'err' : st.w ? 'warn' : ''}`} />{titleOf(L)}</button>;
     })}</div>}
-    <div className="views" role="tablist">{views.map(([k, t]) => <button key={k} className="vt" role="tab" aria-selected={s.ui.view === k} data-view={k} onClick={() => up(d => { d.ui.view = k; })}>{t}</button>)}</div>
+    <div className="views" role="tablist">{views.map(([k, t]) => <button key={k} className="vt" role="tab" aria-selected={s.ui.view === k} data-view={k} onClick={() => up(d => { d.ui.view = k; if (k === 'games') { d.ui.game = null; d.ui.confirmGameDel = null; } })}>{t}</button>)}</div>
   </>);
 }
 
@@ -106,7 +107,7 @@ function TeamScreen() {
     const ls = lineupsOf(s);
     if ((s.ui.cur && !ls.some(l => l.id === s.ui.cur)) || (!s.ui.cur && ls[0])) up(d => { const l2 = lineupsOf(d); d.ui.cur = l2[0] ? l2[0].id : null; });
   }, [s, up]);
-  const Body = { board: BoardView, serve: ServeView, live: LiveView, roster: RosterView, calls: SetLibraryView }[s.ui.view];
+  const Body = { board: BoardView, serve: ServeView, live: LiveView, games: GamesView, roster: RosterView, calls: SetLibraryView }[s.ui.view];
   return <><Header /><Tabs /><Body /><PrivacyFooter /></>;
 }
 

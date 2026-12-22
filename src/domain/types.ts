@@ -112,6 +112,8 @@ export interface DBState {
   teams: Record<string, Team>;
   lineups: Record<string, Lineup[]>;
   cur: string | null;
+  /** saved games (matches) with their rally-by-rally stats, per team */
+  games?: Record<string, Game[]>;
   seeded?: boolean;
   savedAt?: string;
 }
@@ -135,9 +137,54 @@ export interface LiveSet {
   log: string[];
   hist: Omit<LiveSet, 'hist'>[];
   pending: { ev: LiveSubDue[] } | null;
+  /** the game this set belongs to (sets started before games existed have none) */
+  gameId?: string;
+  setN?: number;
+  /** events and subs logged in the game's set when this state was current: undo trims back to them */
+  evN?: number;
+  subN?: number;
 }
 
 export interface LiveSubDue { k: number; inId: string; outId: string; blocked: boolean; tieName: string }
+
+/* ---------- games and stats ---------- */
+export type Side = 'us' | 'them';
+export interface GameFormat { bestOf: number; setTo: number[]; winBy: number }
+export interface RallyEvent {
+  i: number;
+  t: string;
+  code: string;
+  playerId: string | null;
+  pointTo: Side;
+  serving: Side;
+  rotation: number;
+  /** our 6 players actually on court during the rally (after subs and libero) */
+  onCourt: string[];
+  /** the ones in zones 2, 3, 4 */
+  frontRow: string[];
+  scoreAfter: { us: number; them: number };
+}
+export interface SetRec {
+  n: number;
+  target: number;
+  startRotation: number;
+  startServe: Side;
+  events: RallyEvent[];
+  subs: { at: number; out: string; in: string }[];
+  final: { us: number; them: number } | null;
+  winner: Side | null;
+}
+export interface Game {
+  id: string;
+  teamId: string;
+  opponent: string;
+  date: string;
+  lineupId: string;
+  format: GameFormat;
+  sets: SetRec[];
+  winner: Side | null;
+  status: 'live' | 'final';
+}
 
 /** Backup file format v1 (the compatibility contract). */
 export interface Backup {
@@ -146,4 +193,6 @@ export interface Backup {
   exportedAt: string;
   teams: Record<string, Team>;
   lineups: Record<string, Lineup[]>;
+  /** optional: backups made before games existed have none */
+  games?: Record<string, Game[]>;
 }

@@ -44,7 +44,7 @@ export function HomeView() {
             <span className="small">{PL.length} players · {lu} lineup{lu === 1 ? '' : 's'}{need ? ` · ${need} need positions` : ''}</span>
             <div className="tc-act">{s.ui.confirmTeamDel === t.id
               ? <span className="confirm">Delete this team and its lineups? <button className="btn danger" data-act="team-del-yes" onClick={() => up(d => {
-                delete d.db.teams[t.id]; delete d.db.lineups[t.id]; if (d.db.cur === t.id) d.db.cur = null; d.ui.confirmTeamDel = null; writeStore(d); toast(d, 'Team deleted');
+                delete d.db.teams[t.id]; delete d.db.lineups[t.id]; if (d.db.games) delete d.db.games[t.id]; if (d.db.cur === t.id) d.db.cur = null; d.ui.confirmTeamDel = null; writeStore(d); toast(d, 'Team deleted');
               })}>Delete</button><button className="btn ghost" data-act="team-del-no" onClick={() => up(d => { d.ui.confirmTeamDel = null; })}>Keep</button></span>
               : <><button className="btn primary" data-team={t.id} onClick={() => open(t.id)}>Open</button>
                 <button className="btn ghost" data-act="team-edit" onClick={() => { up(d => openTeamEdit(d, t.id)); focusSoon('tName', true); }}>Rename</button>

@@ -4,12 +4,14 @@
 import type React from 'react';
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { ENG, RT } from '../engine';
-import type { Lineup, LiveSet, Team } from '../domain/types';
-import { curOf, liveSave, saveLineup, saveTeam, teamOf, toast, useStore, type D, type LiveSetup } from '../store';
+import type { Game, Lineup, LiveSet, SetRec, Team } from '../domain/types';
+import { curOf, gameOfLive, gameSave, liveGameOf, liveSave, saveLineup, saveTeam, setOfLive, teamOf, toast, useStore, type D, type LiveSetup } from '../store';
 import { clone, helpers, spotted, titleOf } from '../lib/helpers';
-import { liveLineup, liveManualSub, liveNew, liveOverrides, oppositeRot, livePoint, liveSetRot, liveSubAnswer, setupFor, slotInZone, syncLab, zoneOfSlot } from '../lib/live';
+import { afterEvent, liveLineup, liveManualSub, liveNew, liveOverrides, liveRally, oppositeRot, liveSetRot, liveSubAnswer, liveUndo, newGame, newSetRec, onCourtOf, setOver, setupFor, slotInZone, syncLab, withSubLog, zoneOfSlot } from '../lib/live';
+import { LOSS_CODES, OUT, canon, OUTCOMES, WIN_CODES, forSet, gameWinner, labelOf, setScore, setWinner, setsWon, type Stats } from '../lib/stats';
 import { Court, FrontRowList } from '../components/Court';
 import { NInput } from '../components/NInput';
+import { startLineupDlg } from '../App';
 
 type Plan = { in: string; out: string; r: number };
 
@@ -104,21 +106,39 @@ function Setup({ L, team }: { L: Lineup; team: Team }) {
   const chip = (id: string, from: string, k?: number) => <span key={id + from} className={`dchip${U.sel && U.sel.id === id ? ' sel' : ''}`} data-drag={id} data-from={from} data-k={k === undefined ? '' : k}>{h.nm(id)}<small>{h.jer(id)}</small></span>;
   const bench = h.pool().map(p => p.id).filter(id => !U.slots.includes(id) && id !== U.lib);
   const libs = h.pool().filter(p => !U.slots.includes(p.id));
-  const start = (serving: 'us' | 'them') => {
+  // the team's game in progress: the next set continues it (or a set cut short resumes where it stopped)
+  const lg = liveGameOf(s), lgSet = lg ? lg.sets[lg.sets.length - 1] || null : null;
+  const resume = !!lgSet && !lgSet.final && lgSet.events.length > 0;
+  const nextN = lg ? (lgSet && !lgSet.final ? lgSet.n : lg.sets.length + 1) : 1;
+  const start = (serving0: 'us' | 'them') => {
     const th = document.getElementById('liveThem') as HTMLInputElement | null, them = th ? th.value.trim() || 'Them' : null;
     up(d => {
-      const UU = ensureU(d), LL = curOf(d) as Lineup; if (!UU || !LL) return;
+      const UU = ensureU(d), LL = curOf(d) as Lineup, tm = teamOf(d) as Team; if (!UU || !LL) return;
       if (them !== null) UU.them = them;
+      const G = ((d.db.games || (d.db.games = {}))[tm.id] || (d.db.games[tm.id] = [])) as Game[];
+      let g = G.find(x => x.status === 'live');
+      if (!g) { G.unshift(newGame(tm.id, UU.them, LL.id)); g = G[0]; } else if (them !== null) g.opponent = UU.them || g.opponent;
+      let set: SetRec | undefined = g.sets[g.sets.length - 1];
+      const last = set && !set.final && set.events.length ? set.events[set.events.length - 1] : null;
+      let serving = serving0;
+      if (last) { const a = afterEvent(last); UU.r = a.r; serving = a.serving; }
       const st = liveNew(LL, UU as LiveSetup, serving);
-      d.live = st; d.ui.liveSetup = null; liveSave(d);
-      LL.liveStart = { start: st.start.slice(), startR: st.startR, lib: st.lib, plans: clone(st.plans), names: { them: st.names.them } };
-      saveLineup(d, LL);
+      if (!set || set.final) { g.sets.push(newSetRec(g, st.startR, serving)); set = g.sets[g.sets.length - 1]; }
+      else if (!last) { set.startRotation = st.startR; set.startServe = serving; }
+      else { st.us = last.scoreAfter.us; st.them = last.scoreAfter.them; st.log.unshift(`Resumed set ${set.n} at ${st.us}-${st.them}`); }
+      st.gameId = g.id; st.setN = set.n; st.evN = set.events.length; st.subN = set.subs.length; st.names.them = g.opponent;
+      d.live = st; d.ui.liveSetup = null;
+      if (!last) LL.liveStart = { start: st.start.slice(), startR: st.startR, lib: st.lib, plans: clone(st.plans), names: { them: st.names.them } };
+      saveLineup(d, LL); gameSave(d);
     });
   };
+  const lgW = lg ? setsWon(lg) : null, lgSc = resume && lgSet ? setScore(lgSet) : null;
   return (
     <div className="card lsetup" ref={box}>
       <div className="eyebrow">Live set · {titleOf(L)}</div>
-      <h2 style={{ fontFamily: 'var(--display)', fontSize: 28, margin: '6px 0 2px' }}>Starting six</h2>
+      {lg && <div className="gamebar"><span><b>Game vs {lg.opponent}</b> · sets {lgW!.us}-{lgW!.them} · Set {nextN} to {lg.format.setTo[Math.min(nextN, lg.format.setTo.length) - 1]}{lgSc ? ` · stopped at ${lgSc.us}-${lgSc.them}` : ''}</span>
+        <button className="btn ghost danger" data-act="game-end" onClick={() => { if (confirm(`End the game vs ${lg.opponent}? It’s saved with the sets played so far.`)) up(d => { const g = liveGameOf(d); if (g) endGame(d, g); }); }}>End game</button></div>}
+      <h2 style={{ fontFamily: 'var(--display)', fontSize: 28, margin: '6px 0 2px' }}>{resume ? `Resume set ${nextN}` : lg ? `Set ${nextN} · starting six` : 'Starting six'}</h2>
       <p className="small" style={{ margin: '0 0 12px' }}>Drag players into the spots, or tap a player and then tap a spot. Each spot keeps its position (S1, OH1, MB1…), so whoever you put there plays it this set.</p>
       <div className="lsetup-grid"><div>
         <div className="pznet">Net</div><div className="pzcourt">{[4, 3, 2, 5, 6, 1].map(z => {
@@ -137,10 +157,24 @@ function Setup({ L, team }: { L: Lineup; team: Team }) {
         })}>Reset to lineup</button>
       </div></div>
       <PlansBox plans={U.plans} ctx="setup" ins={bench} outs={U.slots} r0={4} team={team} />
-      <div className="row2" style={{ marginTop: 16 }}><button className="bigbtn" style={{ background: 'var(--sun)', color: 'var(--sun-ink)' }} data-act="live-start" data-serve="us" onClick={() => start('us')}>We serve</button>
-        <button className="bigbtn" style={{ background: 'var(--ink)', color: 'var(--bg)' }} data-act="live-start" data-serve="them" onClick={() => start('them')}>We receive</button></div>
+      {resume
+        ? <div style={{ marginTop: 16 }}><button className="bigbtn" style={{ background: 'var(--sun)', color: 'var(--sun-ink)', width: '100%' }} data-act="live-resume" onClick={() => start('us')}>Resume set {nextN} at {lgSc!.us}-{lgSc!.them}</button>
+          <p className="small" style={{ margin: '6px 0 0' }}>Rotation and serve pick up from the last rally. Check the players in each spot first.</p></div>
+        : <div className="row2" style={{ marginTop: 16 }}><button className="bigbtn" style={{ background: 'var(--sun)', color: 'var(--sun-ink)' }} data-act="live-start" data-serve="us" onClick={() => start('us')}>We serve</button>
+          <button className="bigbtn" style={{ background: 'var(--ink)', color: 'var(--bg)' }} data-act="live-start" data-serve="them" onClick={() => start('them')}>We receive</button></div>}
     </div>
   );
+}
+
+/** End a game now: a set with no rallies is dropped, a set cut short keeps its rallies (no winner). */
+export function endGame(d: D, g: Game) {
+  const last = g.sets[g.sets.length - 1];
+  if (last && !last.final && !last.events.length) g.sets.pop();
+  g.sets.forEach(x => { if (!x.final && x.events.length) x.final = { ...setScore(x) }; });
+  g.winner = gameWinner(g); g.status = 'final';
+  if (d.live && d.live.gameId === g.id) { d.ui.lastSet = d.live; d.live = null; d.ui.liveSub = null; d.ui.liveRot = null; }
+  d.ui.liveSetup = null;
+  gameSave(d);
 }
 
 /** Rendered last inside the live view: the engine's live-set override is only on while the live view's own tree renders. */
@@ -149,7 +183,6 @@ function EndLive() { RT.liveEff = null; return null; }
 function Modal({ L, st, team, lim }: { L: Lineup; st: LiveSet; team: Team; lim: number }) {
   const { s, up } = useStore();
   const h = helpers(team, L), U = s.ui;
-  const slotName = (k: number) => h.lblBase(L.order[k]);
   const bg = (fn: (d: D) => void) => (e: React.MouseEvent) => { if (e.target === e.currentTarget) up(fn); };
   if (st.pending) return (
     <div className="sheet"><div className="panel subask" role="dialog" aria-modal="true" aria-label="Sub due">
@@ -159,7 +192,7 @@ function Modal({ L, st, team, lim }: { L: Lineup; st: LiveSet; team: Team; lim: 
       <div className="btnrow" style={{ marginTop: 14 }}>
         <button className="btn primary" data-act="sub-yes" onClick={() => {
           const picked = new Set([...document.querySelectorAll<HTMLInputElement>('#subPick input[data-k]')].filter(i => i.checked).map(i => +i.dataset.k!));
-          up(d => { if (d.live) { liveSubAnswer(d.live as LiveSet, picked, teamOf(d) as Team); liveSave(d); } });
+          up(d => { if (d.live) { withSubLog(d.live as LiveSet, setOfLive(d), () => liveSubAnswer(d.live as LiveSet, picked, teamOf(d) as Team)); if (gameOfLive(d)) gameSave(d); else liveSave(d); } });
         }}>Make sub</button>
         <button className="btn" data-act="sub-no" onClick={() => up(d => { if (d.live) { liveSubAnswer(d.live as LiveSet, new Set(), teamOf(d) as Team); liveSave(d); } })}>Not now</button></div></div></div>
   );
@@ -177,35 +210,128 @@ function Modal({ L, st, team, lim }: { L: Lineup; st: LiveSet; team: Team; lim: 
         })}>Use rotation {U.liveRot.r}</button></div></div>
     );
   }
-  if (U.liveSub) {
-    const k = U.liveSub.k, cur = st.slots[k], pos = h.lblBase(st.lab[k]);
-    const close = (d: D) => { d.ui.liveSub = null; };
-    const sub = (id: string, override: boolean) => up(d => { if (!d.live) return; liveManualSub(d.live as LiveSet, k, id, override, teamOf(d) as Team); d.ui.liveSub = null; liveSave(d); });
-    if (U.liveSub.block) {
-      const id = U.liveSub.block, tie = st.tie[id];
-      return (
-        <div className="sheet" onClick={bg(close)}><div className="panel subask" role="dialog" aria-modal="true" aria-label="Sub not allowed">
-          <div className="phead"><h2>Can’t sub {h.nm(id)} here</h2></div>
-          <p style={{ margin: '0 0 8px' }}>{h.nm(id)} already played the <b>{slotName(tie)}</b> spot this set. A player who subs into a spot can only come back into that same spot for the rest of the set, so she can’t come in for {h.nm(cur)} at {pos}.</p>
-          <p className="small" style={{ margin: '0 0 12px' }}>For an injury or another exceptional case, you can override. It’s logged and counts as a sub.</p>
-          <div className="btnrow"><button className="btn danger" data-act="live-sub-override" onClick={() => sub(id, true)}>Override (injury)</button><button className="btn" data-act="live-sub-back" onClick={() => up(d => { d.ui.liveSub!.block = null; })}>Back</button></div></div></div>
-      );
-    }
-    const mate = st.partner && st.partner[cur];
-    const bench = h.pool().filter(p => !st.slots.includes(p.id) && p.id !== st.lib).sort((a, b) => (b.id === mate ? 1 : 0) - (a.id === mate ? 1 : 0));
+  if (U.liveSub) return <PlayerModal L={L} st={st} team={team} lim={lim} />;
+  return null;
+}
+
+/** Tap a player: log how the rally ended (point for us / for them), or sub her out. */
+function PlayerModal({ L, st, team, lim }: { L: Lineup; st: LiveSet; team: Team; lim: number }) {
+  const { s, up } = useStore();
+  const h = helpers(team, L), U = s.ui.liveSub!, set = setOfLive(s), g = gameOfLive(s);
+  const isLib = U.k < 0, id = isLib ? st.lib! : st.slots[U.k];
+  const slotName = (k: number) => h.lblBase(L.order[k]);
+  const close = (d: D) => { d.ui.liveSub = null; };
+  const bg = (e: React.MouseEvent) => { if (e.target === e.currentTarget) up(close); };
+  const save = (d: D) => { if (gameOfLive(d)) gameSave(d); else liveSave(d); };
+  if (!id) return null;
+  const pos = isLib ? h.lblBase((L.liberos || [])[0] || '') || 'L' : h.lblBase(st.lab[U.k]);
+  const zone = isLib ? (ENG.court(liveLineup(L, st), st.r).libero || { zone: 0 }).zone : zoneOfSlot(U.k, st.r);
+  const mine = set ? set.events.filter(e => e.playerId === id) : [];
+  const kills = mine.filter(e => e.code === 'kill').length, errs = mine.filter(e => LOSS_CODES.includes(canon(e.code))).length;
+  const sub = (pid: string, override: boolean) => up(d => {
+    if (!d.live) return;
+    withSubLog(d.live as LiveSet, setOfLive(d), () => liveManualSub(d.live as LiveSet, U.k, pid, override, teamOf(d) as Team));
+    d.ui.liveSub = null; save(d);
+  });
+  const rally = (code: string) => up(d => {
+    const LL = curOf(d) as Lineup, gg = gameOfLive(d); if (!LL || !d.live) return;
+    if (liveRally(LL, d.live as LiveSet, setOfLive(d), code, id, teamOf(d) as Team, gg ? gg.format.winBy : 2)) { d.ui.liveSub = null; save(d); }
+  });
+  if (U.block) {
+    const bid = U.block, tie = st.tie[bid], cur = st.slots[U.k];
     return (
-      <div className="sheet" onClick={bg(close)}><div className="panel subask" role="dialog" aria-modal="true" aria-label="Substitution">
-        <div className="phead"><h2>Sub for {h.nm(cur)}</h2><span className="grow" /><button className="btn" data-act="live-sub-close" onClick={() => up(close)}>Cancel</button></div>
-        <p className="small" style={{ margin: '0 0 10px' }}>{pos} spot · zone {zoneOfSlot(k, st.r)} · {st.subs} of {lim} subs used</p>
-        <div className="sublist">{bench.length ? bench.map(p => {
-          const tie = st.tie[p.id], ok = tie === undefined || tie === k;
-          const note = [p.id === mate ? `subbed with ${h.nm(cur)}` : '', tie === k && p.id !== cur ? 'back into her spot' : '', ok ? '' : `played ${slotName(tie)} this set`].filter(Boolean).join(' · ') || 'on the bench';
-          return <button key={p.id} className={`subopt${ok ? '' : ' no'}${p.id === mate ? ' pair' : ''}`} data-act={ok ? 'live-sub-pick' : 'live-sub-block'} data-id={p.id}
-            onClick={() => ok ? sub(p.id, false) : up(d => { d.ui.liveSub!.block = p.id; })}><b>{h.jer(p.id) ? h.jer(p.id) + ' ' : ''}{h.full(p.id)}</b><span>{note}</span></button>;
-        }) : <p className="small">No one on the bench.</p>}</div></div></div>
+      <div className="sheet" onClick={bg}><div className="panel subask" role="dialog" aria-modal="true" aria-label="Sub not allowed">
+        <div className="phead"><h2>Can’t sub {h.nm(bid)} here</h2></div>
+        <p style={{ margin: '0 0 8px' }}>{h.nm(bid)} already played the <b>{slotName(tie)}</b> spot this set. A player who subs into a spot can only come back into that same spot for the rest of the set, so she can’t come in for {h.nm(cur)} at {pos}.</p>
+        <p className="small" style={{ margin: '0 0 12px' }}>For an injury or another exceptional case, you can override. It’s logged and counts as a sub.</p>
+        <div className="btnrow"><button className="btn danger" data-act="live-sub-override" onClick={() => sub(bid, true)}>Override (injury)</button><button className="btn" data-act="live-sub-back" onClick={() => up(d => { d.ui.liveSub!.block = null; })}>Back</button></div></div></div>
     );
   }
-  return null;
+  const mate = st.partner && st.partner[id];
+  const bench = isLib ? [] : h.pool().filter(p => !st.slots.includes(p.id) && p.id !== st.lib).sort((a, b) => (b.id === mate ? 1 : 0) - (a.id === mate ? 1 : 0));
+  const wins = OUTCOMES.filter(o => o.to === 'us' && !o.team), losses = OUTCOMES.filter(o => o.to === 'them' && !o.team);
+  const libFor = isLib ? (ENG.court(liveLineup(L, st), st.r).libero || { replaces: '' }).replaces : '';
+  return (
+    <div className="sheet pm-sheet" onClick={bg}><div className="panel pm" role="dialog" aria-modal="true" aria-label={`${h.nm(id)}: log the rally or sub`}>
+      <div className="pm-head">
+        <span className={`pm-jer${isLib ? ' lib' : ''}`}>{h.jer(id) || pos}</span>
+        <div className="pm-who"><b>{h.full(id)}</b><span>{pos} · zone {zone || '–'}{g ? ` · ${kills} K · ${errs} err this set` : ''}</span></div>
+        <button className="btn ghost pm-x" data-act="live-sub-close" aria-label="Close" onClick={() => up(close)}>✕</button></div>
+      <div className="pm-subs">
+        <div className="pm-lbl">Substitution <span className="mono">{st.subs}/{lim} subs</span></div>
+        {isLib ? <p className="small" style={{ margin: 0 }}>Libero{libFor ? `, in for ${h.nm(libFor)}` : ''}. Libero swaps aren’t subs.</p>
+          : bench.length ? <div className="pm-bench">{bench.map(p => {
+            const tie = st.tie[p.id], ok = tie === undefined || tie === U.k;
+            const note = [p.id === mate ? `subbed with ${h.nm(id)}` : '', tie === U.k && p.id !== id ? 'back into her spot' : '', ok ? '' : `played ${slotName(tie)} this set`].filter(Boolean).join(' · ');
+            return <button key={p.id} className={`subopt pm-b${ok ? '' : ' no'}${p.id === mate ? ' pair' : ''}`} data-act={ok ? 'live-sub-pick' : 'live-sub-block'} data-id={p.id} title={note || 'on the bench'}
+              onClick={() => ok ? sub(p.id, false) : up(d => { d.ui.liveSub!.block = p.id; })}><b>{h.jer(p.id) ? '#' + h.jer(p.id) + ' ' : ''}{h.nm(p.id)}</b></button>;
+          })}</div> : <p className="small" style={{ margin: 0 }}>No one on the bench.</p>}
+      </div>
+      <div className="pm-grid">
+        <div className="pm-col win"><div className="pm-lbl">Point for us <span>+1 us</span></div>
+          <div className="pm-btns">{wins.map(o => <button key={o.code} className="pm-o win" data-act="stat" data-code={o.code} onClick={() => rally(o.code)}>{o.label}</button>)}</div></div>
+        <div className="pm-col lose"><div className="pm-lbl">Point for them <span>+1 them</span></div>
+          <div className={`pm-btns${losses.length > 8 ? ' two' : ''}`}>{losses.map(o => <button key={o.code} className="pm-o lose" data-act="stat" data-code={o.code} onClick={() => rally(o.code)}>{o.label}</button>)}</div></div>
+      </div>
+    </div></div>
+  );
+}
+
+/** Rotation +/- in six cells, the rotation with the most points lost highlighted. */
+export function RotStrip({ st }: { st: Stats }) {
+  return <div className="rotstrip">{st.rotations.map(r => <div key={r.r} className={`rs${st.worst && st.worst.r === r.r ? ' worst' : ''}`}><i>R{r.r}</i><b className="mono">{r.net > 0 ? '+' : ''}{r.net}</b><span>{r.won}-{r.lost}</span></div>)}</div>;
+}
+export const worstLine = (st: Stats) => st.worst ? `Most points lost: Rotation ${st.worst.r} (${st.worst.lost} lost, ${st.worst.net > 0 ? '+' : ''}${st.worst.net})` : '';
+const countList = (o: Record<string, number>, codes: string[]) => codes.filter(c => o[c]).map(c => <li key={c}><span>{labelOf(c)}</span><b className="mono">{o[c]}</b></li>);
+export const EARN_CODES = [...WIN_CODES, 'opp_error', 'us_other'], GAVE_CODES = [...LOSS_CODES, 'opp_kill', 'them_other'];
+const sum = (o: Record<string, number>) => Object.values(o).reduce((a, b) => a + b, 0);
+
+/** The set just ended: team-only quick review, then save (and start the next set) or undo the last point. */
+function SetEndModal({ g, set, st, team, onUndo }: { g: Game; set: SetRec; st: LiveSet; team: Team; onUndo: () => void }) {
+  const { up } = useStore();
+  const h = helpers(team);
+  const w = setWinner(st.us, st.them, set.target, g.format.winBy)!;
+  const sw = setsWon(g); sw[w]++;
+  const need = Math.floor(g.format.bestOf / 2) + 1, over = sw[w] >= need;
+  const usName = team.liveName || h.shortName(), name = (x: 'us' | 'them') => x === 'us' ? usName : g.opponent;
+  const hi = Math.max(st.us, st.them), lo = Math.min(st.us, st.them);
+  const title = over ? `Game over · ${name(w)} wins ${Math.max(sw.us, sw.them)}-${Math.min(sw.us, sw.them)}` : `Set ${set.n} · ${name(w)} ${hi}-${lo}`;
+  const S = forSet(set), placeholder = !g.opponent || g.opponent === 'Them';
+  const saveSet = () => {
+    const opp = (document.getElementById('gameOpp') as HTMLInputElement | null)?.value.trim();
+    up(d => {
+      const gg = gameOfLive(d), ss = setOfLive(d), lv = d.live; if (!gg || !ss || !lv) return;
+      const ww = setWinner(lv.us, lv.them, ss.target, gg.format.winBy); if (!ww) return;
+      ss.final = { us: lv.us, them: lv.them }; ss.winner = ww;
+      const gw = gameWinner(gg);
+      d.ui.lastSet = lv; d.live = null; d.ui.liveSetup = null; d.ui.liveSub = null; d.ui.liveRot = null;
+      if (gw) {
+        gg.winner = gw; gg.status = 'final'; if (opp) gg.opponent = opp;
+        d.ui.view = 'games'; d.ui.game = { id: gg.id, f: 0 }; toast(d, 'Game saved');
+      } else toast(d, `Set ${ss.n} saved. Set up set ${ss.n + 1}.`);
+      gameSave(d);
+    });
+    window.scrollTo(0, 0);
+  };
+  return (
+    <div className="sheet pm-sheet"><div className="panel pm setend" role="dialog" aria-modal="true" aria-label={over ? 'Game over' : 'Set complete'}>
+      <div className="eyebrow">{over ? 'Game complete' : 'Set complete'}</div>
+      <h2 className="se-title">{title}</h2>
+      <div className="se-grid">
+        <div><div className="pm-lbl">Points we earned <b className="mono">{sum(S.earned)}</b></div><ul className="se-list win">{countList(S.earned, EARN_CODES)}</ul></div>
+        <div><div className="pm-lbl">Points we gave away <b className="mono">{sum(S.gave)}</b></div><ul className="se-list lose">{countList(S.gave, GAVE_CODES)}</ul></div>
+      </div>
+      <div className="se-pct"><span>Sideout <b className="mono">{S.sideout.pct === null ? '–' : S.sideout.pct + '%'}</b> <small>{S.sideout.won}/{S.sideout.n}</small></span>
+        <span>Point-scoring <b className="mono">{S.pointScoring.pct === null ? '–' : S.pointScoring.pct + '%'}</b> <small>{S.pointScoring.won}/{S.pointScoring.n}</small></span></div>
+      <div className="pm-lbl">Points +/- by rotation</div>
+      <RotStrip st={S} />
+      {S.worst && <p className="se-worst">{worstLine(S)}</p>}
+      {over && placeholder && <label className="lbl2" style={{ marginTop: 6 }}>Opponent<input type="text" id="gameOpp" placeholder="Opponent name" defaultValue="" /></label>}
+      <div className="se-btns">
+        <button className="btn primary" data-act="set-save" onClick={saveSet}>{over ? 'Save game' : `Save set & start set ${set.n + 1}`}</button>
+        <button className="btn" data-act="set-undo" onClick={onUndo}>Undo last point</button></div>
+    </div></div>
+  );
 }
 
 function Live({ L, team, st0 }: { L: Lineup; team: Team; st0: LiveSet }) {
@@ -229,50 +355,71 @@ function Live({ L, team, st0 }: { L: Lineup; team: Team; st0: LiveSet }) {
   RT.liveEff = {}; st.slots.forEach((id, k) => { RT.liveEff![id] = P(st.lab[k]); }); if (st.lib) RT.liveEff[st.lib] = P((L.liberos || [])[0] || '');
   useLayoutEffect(() => { RT.liveEff = null; });
   const E = liveLineup(L, st), c = ENG.court(E, st.r), rot = spotted(E, st.r);
-  const lim = team.subLimit || 15, dis = !!st.pending;
+  const g = gameOfLive(s), set = setOfLive(s), over = !!g && setOver(st, set, g.format.winBy);
+  const lim = team.subLimit || 15, dis = !!st.pending || over;
+  const save = (d: D) => { if (gameOfLive(d)) gameSave(d); else liveSave(d); };
+  const undo = () => up(d => { const cur = d.live; if (!cur) return; const nx = liveUndo(cur as LiveSet, setOfLive(d)); if (!nx) return; d.live = nx; save(d); });
+  const libOn = !!st.lib && onCourtOf(L, st).onCourt.includes(st.lib);
   const usName = team.liveName || h.shortName();
   const nameEl = (side: 'us' | 'them') => s.ui.liveRename === side
     ? <NInput type="text" id={`liveName-${side}`} className="rename" value={side === 'us' ? usName : st.names.them} autoFocus onFocus={e => e.currentTarget.select()}
       onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); e.currentTarget.blur(); } }}
       onCommit={v => up(d => {
         const val = v.trim();
-        if (side === 'us') { (teamOf(d) as Team).liveName = val || ''; saveTeam(d); } else if (d.live) { d.live.names.them = val || 'Them'; liveSave(d); }
+        if (side === 'us') { (teamOf(d) as Team).liveName = val || ''; saveTeam(d); }
+        else if (d.live) { d.live.names.them = val || 'Them'; const gg = gameOfLive(d); if (gg) gg.opponent = d.live.names.them; save(d); }
         d.ui.liveRename = null;
       })} />
     : <button className="team tname" data-act="live-rename" title="Rename" onClick={() => up(d => { d.ui.liveRename = side; })}>{side === 'us' ? usName : st.names.them}<span className={`serve ${st.serving === side ? 'on' : ''}`} /></button>;
-  const point = (us: boolean) => up(d => { const LL = curOf(d) as Lineup; if (!LL || !d.live || d.live.pending) return; livePoint(LL, d.live as LiveSet, us, teamOf(d) as Team); liveSave(d); });
+  // the big score buttons log an uncategorized point; the player modal logs how it was won or lost
+  const rally = (code: string) => up(d => {
+    const LL = curOf(d) as Lineup, gg = gameOfLive(d); if (!LL || !d.live) return;
+    if (liveRally(LL, d.live as LiveSet, setOfLive(d), code, null, teamOf(d) as Team, gg ? gg.format.winBy : 2)) save(d);
+  });
+  const point = (us: boolean) => rally(us ? 'us_other' : 'them_other');
   const iss = ENG.callCheck(E, st.r, team, rot);
   const baseCell = (z: number) => {
     const k = slotInZone(z, st.r), id = st.slots[k], isSet = (L.setters || []).includes(st.lab[k]);
     return <button key={z} className={`pzc bcell${isSet ? ' set' : ' ' + h.roleCls(L, id)}${z === 1 && st.serving === 'us' ? ' srv' : ''}`} data-act="live-sub" data-k={k} disabled={dis}
-      aria-label={`Zone ${z}: ${h.nm(id)}, ${h.lblBase(st.lab[k])}. Tap to sub`} onClick={() => up(d => { d.ui.liveSub = { k }; })}><i>{z}</i><b>{h.jer(id) || h.nm(id)}</b><span>{h.lblBase(st.lab[k])} · {h.nm(id)}</span></button>;
+      aria-label={`Zone ${z}: ${h.nm(id)}, ${h.lblBase(st.lab[k])}. Tap to log a point or sub`} onClick={() => up(d => { d.ui.liveSub = { k }; })}><i>{z}</i><b>{h.jer(id) || h.nm(id)}</b><span>{h.lblBase(st.lab[k])} · {h.nm(id)}</span></button>;
   };
   return <>
     <div className="two"><div className="card live-score" ref={scoreRef}>
+      {g && set && <div className="eyebrow setline">Set {set.n} · to {set.target} · sets {setsWon(g).us}-{setsWon(g).them} vs {g.opponent}</div>}
       <div className="score"><div>{nameEl('us')}<button className="pts ptbtn us" data-act="pt-us" disabled={dis} aria-label="Point for us" onClick={() => point(true)}>{st.us}</button></div>
         <div><button className="num rotbtn" data-act="live-rot" disabled={dis} aria-label="Change rotation" onClick={() => up(d => { if (d.live) d.ui.liveRot = { r: d.live.r, serving: d.live.serving }; })}>{st.r}</button><div className="small" style={{ marginTop: 4 }}>rotation</div></div>
         <div>{nameEl('them')}<button className="pts ptbtn them" data-act="pt-them" disabled={dis} aria-label="Point for them" onClick={() => point(false)}>{st.them}</button></div></div>
       {st.subs >= lim - 2 && <div className="alert" style={{ marginTop: 8, background: 'var(--err-soft)', color: 'var(--err)' }}>{st.subs >= lim ? 'Sub limit reached.' : `${lim - st.subs} subs left this set.`}</div>}
       <div className="btnrow" style={{ marginTop: 10 }}>
-        <button className="btn" data-act="undo" disabled={!st.hist.length} onClick={() => up(d => {
-          const cur = d.live; if (!cur) return; const prev = cur.hist.pop(); if (!prev) return;
-          d.live = { ...prev, hist: cur.hist, plans: cur.plans, lu: cur.lu } as LiveSet; liveSave(d);   // undo never switches the lineup back
-        })}>Undo</button>
-        <button className="btn ghost danger" data-act="live-reset" onClick={() => up(d => { d.ui.lastSet = d.live; d.live = null; d.ui.liveSetup = null; d.ui.liveSub = null; d.ui.liveRot = null; liveSave(d); })}>New set</button>
+        <button className="btn" data-act="undo" disabled={!st.hist.length} onClick={undo}>Undo</button>
+        <button className="btn ghost danger" data-act="live-reset" onClick={() => {
+          if (!confirm(g ? `End the game vs ${g.opponent}? It’s saved with the sets played so far.` : 'End this set?')) return;
+          up(d => { const gg = gameOfLive(d); if (gg) { endGame(d, gg); return; } d.ui.lastSet = d.live; d.live = null; d.ui.liveSetup = null; d.ui.liveSub = null; d.ui.liveRot = null; liveSave(d); });
+        }}>{g ? 'End game' : 'New set'}</button>
         <span style={{ marginLeft: 'auto' }} className="pill neutral mono">Subs {st.subs} / {lim}</span></div>
-      <div className="sec"><div className="basebox"><h3>Base · R{st.r} <span className="small" style={{ textTransform: 'none', letterSpacing: 0, fontWeight: 500 }}>tap to sub</span></h3><div className="pznet">Net</div><div className="pzcourt">{[4, 3, 2, 5, 6, 1].map(baseCell)}</div></div></div></div>
+      <div className="sec"><div className="basebox"><h3>Base · R{st.r} <span className="small" style={{ textTransform: 'none', letterSpacing: 0, fontWeight: 500 }}>tap a player to log a point or sub</span></h3><div className="pznet">Net</div><div className="pzcourt">{[4, 3, 2, 5, 6, 1].map(baseCell)}</div>
+        {st.lib && <button className="libchip" data-act="live-lib" disabled={dis || !libOn} onClick={() => up(d => { d.ui.liveSub = { k: -1 }; })}>
+          <b>L {h.jer(st.lib) ? '#' + h.jer(st.lib) : ''}</b> {h.nm(st.lib)} <span>{libOn && c.libero ? `in for ${h.nm(c.libero.replaces)}` : 'off court this rotation'}</span></button>}</div></div>
+      {set && set.events.length > 0 && <div className="sec lastpts"><h3>Last points</h3><ol>{set.events.slice(-5).reverse().map(e => <li key={e.i} className={e.pointTo}>
+        <b className="mono">{e.scoreAfter.us}-{e.scoreAfter.them}</b><span>{e.playerId ? `${h.jer(e.playerId) ? '#' + h.jer(e.playerId) + ' ' : ''}${h.nm(e.playerId)} · ` : ''}{labelOf(e.code)}</span><i>{OUT[e.code] && OUT[e.code].to === 'us' ? '+1 us' : '+1 them'}</i></li>)}</ol></div>}</div>
       <div className="card"><div className="eyebrow">{st.serving === 'us' ? `${h.nm(c.libero && c.libero.zone === 1 ? c.libero.replaces : c.zones[1])} serving · receive formation if we lose the rally` : `Serve receive · rotation ${st.r}`} · {L.system}</div>
         <div style={{ marginTop: 8 }}><Court L={E} r={st.r} h={h} issues={iss} /></div><FrontRowList L={E} r={st.r} calls={rot.calls} issues={iss} h={h} />
         {c.libero && <p className="small" style={{ margin: '8px 4px 0', textAlign: 'center' }}>{h.nm(c.libero.id)} is in for {h.nm(c.libero.replaces)}.</p>}</div></div>
     <div className="card livelog"><PlansBox plans={st.plans} ctx="live" team={team} /><div className="sec"><h3>Log</h3><ol className="log">{st.log.slice(0, 60).map((l, i) => <li key={st.log.length - i}>{l}</li>)}</ol></div></div>
-    <Modal L={L} st={st} team={team} lim={lim} />
+    {over && g && set ? <SetEndModal g={g} set={set} st={st} team={team} onUndo={undo} /> : <Modal L={L} st={st} team={team} lim={lim} />}
     <EndLive />
   </>;
 }
 
 export function LiveView() {
-  const { s } = useStore();
-  const L = curOf(s) as Lineup | null, team = teamOf(s) as Team; if (!L) return null;
+  const { s, up } = useStore();
+  const L = curOf(s) as Lineup | null, team = teamOf(s) as Team;
+  if (!L) return (
+    <div className="card"><div className="eyebrow">Live set</div>
+      <h2 style={{ fontFamily: 'var(--display)', fontSize: 24, margin: '6px 0 4px' }}>Make a lineup first</h2>
+      <p className="small" style={{ margin: '0 0 12px' }}>A set starts from one of this team’s lineups, and {team.name} doesn’t have one yet.</p>
+      <button className="btn primary" data-act="live-new-lineup" onClick={() => up(d => startLineupDlg(d, 'new'))}>+ New lineup</button></div>
+  );
   const st = s.live && s.live.lu === L.id ? s.live as LiveSet : null;
   return st ? <Live L={L} team={team} st0={st} /> : <Setup L={L} team={team} />;
 }
